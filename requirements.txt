@@ -1,0 +1,69 @@
+# ── Flash Engine ──────────────────────────────────
+pyarrow>=14.0.0
+ray>=2.9.0
+lz4>=4.3.0
+
+# ── DB Connectors (Phase 1) ───────────────────────
+oracledb>=2.0.0            # Oracle source (replaces cx_Oracle; Thin mode = no Instant Client needed)
+psycopg[binary]>=3.1.0     # PostgreSQL target (binary COPY)
+pymysql>=1.1.0             # MySQL source/target
+
+# ── DB Connectors (Phase 2) ───────────────────────
+pyodbc>=5.0.0              # SQL Server (BCP bulk load)
+snowflake-connector-python>=3.6.0   # Snowflake (PUT + COPY INTO)
+google-cloud-bigquery>=3.14.0       # BigQuery (Load Jobs)
+google-cloud-bigquery-storage>=2.24.0  # BigQuery Storage Write API
+pymongo>=4.6.0             # MongoDB (Phase 3)
+
+# ── Schema Intelligence ───────────────────────────
+sqlglot>=20.0.0            # SQL dialect transpiler
+
+# ── UI ────────────────────────────────────────────
+PyQt6>=6.6.0
+PyQt6-WebEngine>=6.6.0
+
+# ── DBMigratePro AI (Phase 3) ─────────────────────
+# Built-in AI engine — no external API, no internet required.
+# Intelligence provided by: AutoPilot, SmartPlanner, IssueRegistry
+
+# ── New Connectors (Phase 4) ──────────────────────
+redis>=5.0.0               # Redis connector
+elasticsearch>=8.11.0      # Elasticsearch connector
+boto3>=1.34.0              # DynamoDB / AWS connector
+# sqlite3 is built into Python — no extra package needed
+
+# ── REST API ──────────────────────────────────────
+fastapi>=0.110.0           # REST API server
+uvicorn[standard]>=0.27.0  # ASGI server
+websockets>=12.0           # WebSocket support
+httpx>=0.26.0              # Async HTTP client (for tests)
+
+# ── DBMigrateAIPro local AI engine (Migration Copilot v1.2) ──────────
+# OWN, self-contained AI: a local GGUF model runs in-process — no external API,
+# no key, no data leaves the machine. Optional: without it, the Copilot uses the
+# built-in deterministic knowledge engine (ai/local/rules_fallback.py).
+# llama-cpp-python is in requirements-ai.txt: it has no prebuilt Windows wheel, so
+# pip compiles it from source (needs a C++ toolchain and Windows long paths) and a
+# failure there stopped the whole install on a clean machine.
+# keyring>=24.0.0          # optional: OS credential store for BYO-key cloud upgrades
+#
+# Fine-tuning deps are NOT installed here — they're only needed to *build* the
+# model, on a GPU box, not to run the app. Install separately when training:
+#   pip install torch "transformers>=4.44" peft trl bitsandbytes datasets
+
+# ── Security / Encryption ─────────────────────────
+cryptography>=42.0.0       # AES-256 encrypt for DataMasker ENCRYPT strategy
+keyring>=24.3.0            # OS-native credential storage (Windows Credential Manager / macOS Keychain / libsecret) — required for saved DB passwords
+
+# ── Testing ───────────────────────────────────────
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-cov>=4.1.0
+
+# ── Utilities ─────────────────────────────────────
+pydantic>=2.5.0
+loguru>=0.7.0
+rich>=13.7.0
+click>=8.1.0               # CLI mode (Phase 2)
+python-dotenv>=1.0.0
+chardet>=5.2.0             # Encoding detection (Fix #7)

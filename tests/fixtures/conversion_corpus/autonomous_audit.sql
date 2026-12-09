@@ -1,0 +1,6 @@
+CREATE OR REPLACE PROCEDURE audit_login (p_user IN VARCHAR2) IS
+  PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+  INSERT INTO login_audit (username, logged_at) VALUES (p_user, SYSTIMESTAMP);
+  COMMIT;
+END audit_login;

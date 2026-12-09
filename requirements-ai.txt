@@ -1,0 +1,9 @@
+# Optional: the local GGUF model runtime for the Migration Copilot.
+# The app runs without it (the Copilot then uses the built-in deterministic
+# knowledge engine, ai/local/rules_fallback.py).
+#
+# llama-cpp-python has no prebuilt wheel for Windows on PyPI: pip builds it from
+# source, which needs a C++ compiler (Visual Studio Build Tools) and, on Windows,
+# long-path support enabled. Prebuilt CPU wheels:
+#   pip install llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python>=0.2.90

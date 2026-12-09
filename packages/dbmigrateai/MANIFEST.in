@@ -1,0 +1,5 @@
+include LICENSE README.md build_package.py
+recursive-include src/dbmigrateai/data *.gz
+recursive-include src/dbmigrateai/_core/ai/copilot/corpus *.gz
+include src/dbmigrateai/_build_info.json
+include src/dbmigrateai/NOTICE.txt

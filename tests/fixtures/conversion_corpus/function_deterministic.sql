@@ -1,0 +1,7 @@
+CREATE OR REPLACE FUNCTION full_name (
+  p_first IN VARCHAR2,
+  p_last  IN VARCHAR2
+) RETURN VARCHAR2 DETERMINISTIC IS
+BEGIN
+  RETURN INITCAP(TRIM(p_first)) || ' ' || INITCAP(TRIM(p_last));
+END full_name;

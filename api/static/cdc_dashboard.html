@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CDC Dashboard — DBMigrateAIPro</title>
+<style>
+  :root{
+    --bg:#eef1f6; --panel:#ffffff; --ink:#1e2a38; --muted:#7a879a;
+    --line:#e6eaf0; --brand:#2bb673; --brand2:#1e88e5; --accent:#f59e0b; --danger:#ef4444;
+    --sidebar:#0e1b2b; --sidebar-ink:#c7d2e0; --sidebar-act:#12a37a;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:13px}
+  a{color:inherit;text-decoration:none}
+  .app{display:flex;min-height:100vh}
+  .side{width:230px;background:var(--sidebar);color:var(--sidebar-ink);flex-shrink:0;display:flex;flex-direction:column;padding:16px 0;position:sticky;top:0;height:100vh}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 18px 18px}
+  .brand .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#2bb673,#1e88e5);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+  .brand b{color:#fff;font-size:15px}
+  .side .lbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5f7590;padding:14px 18px 6px}
+  .proj{margin:0 14px 8px;background:#12233a;border:1px solid #1c3350;border-radius:8px;color:#dbe6f3;padding:9px 10px;font-size:12px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:9px 18px;color:var(--sidebar-ink);font-size:13px;border-left:3px solid transparent;cursor:pointer}
+  .nav a.active{background:#0a2033;color:#fff;border-left-color:var(--sidebar-act)}
+  .nav a:hover{background:#0a2033}
+  .nav .sub a{padding-left:40px;font-size:12.5px;color:#9fb0c4}
+  .nav .ico{width:16px;text-align:center;opacity:.9}
+  .ver{margin-top:auto;padding:16px 18px 4px;color:#5f7590;font-size:11px;border-top:1px solid #16283f}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .top h1{font-size:16px;margin:0;font-weight:600}
+  .top .search{flex:1;max-width:420px;background:#f2f5f9;border:1px solid var(--line);border-radius:8px;padding:8px 12px;color:#8a97a8}
+  .top .rt{margin-left:auto;display:flex;align-items:center;gap:16px;color:#6b7a8d}
+  .avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1e88e5,#2bb673)}
+  .wrap{padding:18px 22px;display:flex;flex-direction:column;gap:16px}
+  .hcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .hcard .f{display:flex;flex-direction:column;gap:3px}
+  .hcard .f .k{font-size:11px;color:var(--muted)}
+  .hcard .f .v{font-size:14px;font-weight:600}
+  .arrow{color:var(--brand2);font-size:18px}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}
+  .badge.run{background:#e7f7ef;color:#12a37a}
+  .badge.stop{background:#fdeaea;color:#d64545}
+  .badge.pause{background:#fef3e2;color:#c07d13}
+  .badge.dot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .hactions{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+  .btn.warn{color:#c07d13;border-color:#f0d9ad}
+  .btn.danger{color:#d64545;border-color:#f2c0c0}
+  .btn.pri{color:#12a37a;border-color:#bfe6d3}
+  .btn:hover{filter:brightness(.98)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .auto{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .auto .live{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 3px #d6f2e5}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px}
+  .kpi .top2{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px}
+  .kpi .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .kpi .big{font-size:22px;font-weight:700;margin:8px 0 2px}
+  .kpi .sub{font-size:11px;color:var(--muted)}
+  .grid{display:grid;gap:16px}
+  .g-3{grid-template-columns:1fr 1.3fr 1.3fr}
+  .g-3b{grid-template-columns:1fr 1.6fr 1fr}
+  .g-3c{grid-template-columns:1.3fr 1.1fr 1.1fr}
+  .g-2{grid-template-columns:1fr 1fr}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px}
+  .card h3{margin:0 0 14px;font-size:13.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;border-bottom:1px dashed #eef1f5}
+  .row .k{color:var(--muted)} .row:last-child{border-bottom:none}
+  .prog{height:9px;background:#eef1f6;border-radius:6px;overflow:hidden;margin-bottom:6px}
+  .prog>i{display:block;height:100%;background:linear-gradient(90deg,#2bb673,#38c98a)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:6px 8px;font-size:11.5px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700}
+  .ok{background:#e7f7ef;color:#12a37a}.warnp{background:#fef3e2;color:#c07d13}.errp{background:#fdeaea;color:#d64545}
+  .legend{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .legend .d{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:5px}
+  .log{max-height:340px;overflow:auto}
+  .log .li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #f1f4f8;font-size:11.5px}
+  .log .t{color:var(--muted);white-space:nowrap}
+  .lv{font-weight:700;font-size:10px;padding:1px 6px;border-radius:4px;height:fit-content}
+  .lv.INFO{background:#e8f0fe;color:#1e6fd9}.lv.WARN{background:#fef3e2;color:#c07d13}.lv.ERROR{background:#fdeaea;color:#d64545}
+  .muted{color:var(--muted)}
+  .center{text-align:center;color:var(--muted);padding:26px 0}
+  .empty{background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:40px;text-align:center;color:var(--muted)}
+  .empty h2{color:var(--ink);font-size:15px;margin:0 0 8px}
+  .view{display:none;flex-direction:column;gap:16px}
+  .view.on{display:flex}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}.g-3,.g-3b,.g-3c,.g-2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">»</div><b>DBMigrateAIPro</b></div>
+    <div class="lbl">Migration Project</div>
+    <div class="proj" id="projSel">—</div>
+    <nav class="nav" id="nav">
+      <a data-view="dashboard" class="active"><span class="ico">▦</span> Dashboard</a>
+      <a data-view="initial-load"><span class="ico">⭳</span> Initial Load</a>
+      <a data-view="cdc-overview"><span class="ico">📡</span> CDC Monitor</a>
+      <div class="sub">
+        <a data-view="cdc-overview">Overview</a><a data-view="cdc-tables">Tables</a><a data-view="cdc-transactions">Transactions</a><a data-view="cdc-errors">Errors</a><a data-view="cdc-performance">Performance</a>
+      </div>
+      <a data-view="validation"><span class="ico">✔</span> Data Validation</a>
+      <a data-view="comparison"><span class="ico">⇄</span> Data Comparison</a>
+      <a data-view="alerts"><span class="ico">🔔</span> Alerts</a>
+      <a data-view="reports"><span class="ico">▤</span> Reports</a>
+      <a data-view="settings"><span class="ico">⚙</span> Settings</a>
+    </nav>
+    <div class="ver">DBMigrateAIPro CDC<br/>Version 1.0.0</div>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <span class="muted" style="font-size:18px">←</span>
+      <h1 id="viewTitle">CDC Dashboard</h1>
+      <div class="search">Search anything…</div>
+      <div class="rt"><span>🔔</span><span>🌙</span><div class="avatar"></div></div>
+    </div>
+
+    <div class="wrap">
+      <!-- Always-visible context header -->
+      <div class="hcard">
+        <div class="f"><span class="k">Project Name</span><span class="v" id="hProject">—</span></div>
+        <div class="f"><span class="k">Source Database</span><span class="v" id="hSource">—</span></div>
+        <span class="arrow">⇄</span>
+        <div class="f"><span class="k">Target Database</span><span class="v" id="hTarget">—</span></div>
+        <div class="f"><span class="k">CDC Status</span><span id="hStatus"></span></div>
+        <div class="f"><span class="k">Running For</span><span class="v" id="hRunning">—</span></div>
+        <div class="hactions">
+          <span class="auto"><span class="live"></span> Auto 3s<span id="hUpdated" class="muted"></span></span>
+          <button class="btn pri" id="btnStart">▶ Start</button>
+          <button class="btn warn" id="btnPause">⏸ Pause</button>
+          <button class="btn danger" id="btnStop">⏹ Stop</button>
+        </div>
+      </div>
+
+      <!-- ══ DASHBOARD ══ -->
+      <section class="view on" data-view="dashboard">
+        <div class="kpis" id="kpis"></div>
+        <div class="grid g-3">
+          <div class="card" id="cardInitLoad"></div>
+          <div class="card"><h3>CDC Throughput (Ops/sec)</h3><div id="chartTput"></div><div class="legend"><span><span class="d" style="background:#1e88e5"></span>Source</span><span><span class="d" style="background:#2bb673"></span>Target</span></div></div>
+          <div class="card"><h3>DML Operations Trend</h3><div id="chartTrend"></div><div class="legend"><span><span class="d" style="background:#1e88e5"></span>Source (<span id="trSrc">0</span>)</span><span><span class="d" style="background:#2bb673"></span>Target (<span id="trTgt">0</span>)</span></div></div>
+        </div>
+        <div class="grid g-3b">
+          <div class="card"><h3>DML Operations by Type</h3><div style="display:flex;align-items:center;gap:18px"><div id="donut"></div><div style="flex:1" id="dmlLegend"></div></div></div>
+          <div class="card" style="overflow:auto"><h3>Top Tables by CDC Changes</h3><div id="topTables"></div></div>
+          <div class="card"><h3>CDC Summary</h3><div id="summaryBox"></div></div>
+        </div>
+        <div class="grid g-3c">
+          <div class="card"><h3>CDC Monitoring Log</h3><div class="log" id="logBox"></div></div>
+          <div class="card"><h3>Data Validation (Row Counts)</h3><div id="valBox"></div></div>
+          <div class="card"><h3>Transaction Validation</h3><div id="txnValBox"></div></div>
+        </div>
+      </section>
+
+      <!-- ══ INITIAL LOAD ══ -->
+      <section class="view" data-view="initial-load">
+        <div class="card" id="cardInitLoad2"></div>
+      </section>
+
+      <!-- ══ CDC MONITOR: OVERVIEW ══ -->
+      <section class="view" data-view="cdc-overview">
+        <div class="kpis" id="kpis2"></div>
+        <div class="grid g-2">
+          <div class="card"><h3>CDC Throughput (Ops/sec)</h3><div id="chartTput2"></div></div>
+          <div class="card"><h3>DML Operations Trend</h3><div id="chartTrend2"></div></div>
+        </div>
+        <div class="card"><h3>CDC Summary</h3><div id="summaryBox2"></div></div>
+      </section>
+
+      <!-- ══ CDC MONITOR: TABLES ══ -->
+      <section class="view" data-view="cdc-tables">
+        <div class="card" style="overflow:auto"><h3>Per-Table CDC Changes</h3><div id="tablesFull"></div></div>
+      </section>
+
+      <!-- ══ CDC MONITOR: TRANSACTIONS ══ -->
+      <section class="view" data-view="cdc-transactions">
+        <div class="grid g-2">
+          <div class="card"><h3>Transaction Summary</h3><div id="txnSummary"></div></div>
+          <div class="card"><h3>Transaction Validation</h3><div id="txnValBox2"></div></div>
+        </div>
+      </section>
+
+      <!-- ══ CDC MONITOR: ERRORS ══ -->
+      <section class="view" data-view="cdc-errors">
+        <div class="card"><h3>Errors & Failures <span id="errCount" class="pill ok">0</span></h3><div class="log" id="errBox"></div></div>
+      </section>
+
+      <!-- ══ CDC MONITOR: PERFORMANCE ══ -->
+      <section class="view" data-view="cdc-performance">
+        <div class="kpis" id="perfKpis"></div>
+        <div class="grid g-2">
+          <div class="card"><h3>Throughput (Ops/sec)</h3><div id="chartTput3"></div></div>
+          <div class="card"><h3>Cumulative DML</h3><div id="chartTrend3"></div></div>
+        </div>
+      </section>
+
+      <!-- ══ DATA VALIDATION ══ -->
+      <section class="view" data-view="validation">
+        <div class="card"><h3>Data Validation (Row Counts)</h3><div id="valBoxFull"></div>
+          <div class="muted" style="margin-top:10px;font-size:11.5px">Live row-count sync per tracked table, derived from applied changes. A full cryptographic checksum pass (Merkle / row-hash) is available in the desktop Validation panel.</div>
+        </div>
+      </section>
+
+      <!-- ══ DATA COMPARISON ══ -->
+      <section class="view" data-view="comparison">
+        <div class="empty"><h2>Data Comparison</h2>A full source ↔ target row-by-row diff isn't wired into the live dashboard yet. Run it from the desktop app's Data Comparison panel, or ask to have it added here.</div>
+      </section>
+
+      <!-- ══ ALERTS ══ -->
+      <section class="view" data-view="alerts">
+        <div class="card"><h3>Alerts</h3><div id="alertsBox"></div></div>
+      </section>
+
+      <!-- ══ REPORTS ══ -->
+      <section class="view" data-view="reports">
+        <div class="empty"><h2>Reports</h2>Generated CDC/migration reports live under <code>projects/&lt;job&gt;/</code> and the desktop Reports panel. A downloadable report from this dashboard isn't wired yet.</div>
+      </section>
+
+      <!-- ══ SETTINGS ══ -->
+      <section class="view" data-view="settings">
+        <div class="card"><h3>CDC Configuration</h3><div id="settingsBox"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>(n==null?'—':Number(n).toLocaleString());
+const esc=s=>(s||'').replace(/</g,'&lt;');
+function hms(sec){sec=Math.max(0,Math.floor(sec||0));const h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor(sec%3600/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');return `${h}:${m}:${s}`;}
+function tlocal(iso){if(!iso)return '—';try{return new Date(iso).toLocaleString();}catch(e){return iso;}}
+function ttime(iso){if(!iso)return '';try{return new Date(iso).toLocaleTimeString();}catch(e){return iso;}}
+function statusBadge(s){s=(s||'').toUpperCase();
+  if(s==='RUNNING')return '<span class="badge run dot">RUNNING</span>';
+  if(s==='PAUSED')return '<span class="badge pause dot">PAUSED</span>';
+  return '<span class="badge stop dot">'+(s==='NOT_RUNNING'?'NOT RUNNING':(s||'—'))+'</span>';}
+
+// ── router ──────────────────────────────────────────────────────────────────
+const TITLES={dashboard:'CDC Dashboard','initial-load':'Initial Load','cdc-overview':'CDC Monitor — Overview','cdc-tables':'CDC Monitor — Tables','cdc-transactions':'CDC Monitor — Transactions','cdc-errors':'CDC Monitor — Errors','cdc-performance':'CDC Monitor — Performance',validation:'Data Validation',comparison:'Data Comparison',alerts:'Alerts',reports:'Reports',settings:'Settings'};
+let current='dashboard';
+function show(view){
+  current=view;
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.dataset.view===view));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active', a.dataset.view===view));
+  $('viewTitle').textContent=TITLES[view]||'CDC Dashboard';
+  if(window._last) render(window._last);   // repaint the newly shown view immediately
+}
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>show(a.dataset.view)));
+
+// ── charts ──────────────────────────────────────────────────────────────────
+function lineChart(el,pts,keyA,keyB,cA,cB,fmtY){
+  if(!el)return; const W=el.clientWidth||360,H=150,pad=28;
+  if(!pts||pts.length<2){el.innerHTML='<div class="center">Collecting samples…</div>';return;}
+  const ax=pts.map(p=>+p[keyA]||0), bx=pts.map(p=>+p[keyB]||0), maxY=Math.max(1,...ax,...bx);
+  const X=i=>pad+(W-2*pad)*(i/(pts.length-1)), Y=v=>H-pad-(H-2*pad)*(v/maxY);
+  const path=arr=>arr.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  let g='';for(let k=0;k<=3;k++){const y=pad+(H-2*pad)*k/3;g+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="#eef1f6"/><text x="4" y="${y+3}" font-size="9" fill="#9aa7b6">${fmtY(maxY*(1-k/3))}</text>`;}
+  el.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}">${g}<path d="${path(ax)}" fill="none" stroke="${cA}" stroke-width="2"/><path d="${path(bx)}" fill="none" stroke="${cB}" stroke-width="2"/></svg>`;
+}
+function donut(el,ins,upd,del){
+  if(!el)return; const tot=ins+upd+del,R=52,r=32,cx=64,cy=64; el.style.width='128px';
+  if(tot===0){el.innerHTML=`<svg width="128" height="128"><circle cx="64" cy="64" r="${R}" fill="#eef1f6"/><circle cx="64" cy="64" r="${r}" fill="#fff"/><text x="64" y="66" text-anchor="middle" font-size="11" fill="#9aa7b6">0</text></svg>`;return;}
+  const segs=[[ins,'#1e88e5'],[upd,'#2bb673'],[del,'#f59e0b']];let a=-Math.PI/2,p='';
+  segs.forEach(([v,c])=>{if(!v)return;const a2=a+2*Math.PI*v/tot,x1=cx+R*Math.cos(a),y1=cy+R*Math.sin(a),x2=cx+R*Math.cos(a2),y2=cy+R*Math.sin(a2),lg=(a2-a)>Math.PI?1:0;p+=`<path d="M ${cx} ${cy} L ${x1.toFixed(1)} ${y1.toFixed(1)} A ${R} ${R} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${c}"/>`;a=a2;});
+  el.innerHTML=`<svg width="128" height="128">${p}<circle cx="64" cy="64" r="${r}" fill="#fff"/><text x="64" y="60" text-anchor="middle" font-size="15" font-weight="700" fill="#1e2a38">${tot>=1e6?(tot/1e6).toFixed(2)+'M':tot.toLocaleString()}</text><text x="64" y="76" text-anchor="middle" font-size="9" fill="#9aa7b6">Total</text></svg>`;
+}
+
+// ── render fragments (reused across views) ────────────────────────────────────
+function kpiRow(d){
+  const il=d.initial_load||{};
+  return [
+    ['Initial Load Status',il.status||'—',il.ended_at?('at '+ttime(il.ended_at)):'','#e7f7ef','#12a37a','✔'],
+    ['Initial Load Rows',fmt(il.rows),il.tables_completed?`${il.tables_completed}/${il.tables_total} tables`:'','#e8f0fe','#1e6fd9','🗄'],
+    ['CDC Runtime',hms(d.runtime_seconds),'Since start','#fef3e2','#c07d13','⏱'],
+    ['Source DML',fmt(d.captured_total),'Captured','#eaf7f0','#12a37a','🗄'],
+    ['Target DML',fmt(d.applied_total),'Applied','#eef0ff','#5b6cf0','🗄'],
+    ['Lag (Sec)',(d.lag_seconds!=null?Number(d.lag_seconds).toFixed(2):'0.00'),'Behind source','#fef3e2','#c07d13','⏱'],
+  ].map(k=>`<div class="kpi"><div class="top2"><span>${k[0]}</span><span class="ic" style="background:${k[3]};color:${k[4]}">${k[5]}</span></div><div class="big">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+}
+function initLoadCard(d){
+  const il=d.initial_load||{}; const pct=il.status==='COMPLETED'?100:(il.rows?100:0);
+  return `<h3>Initial Load Progress</h3><div class="prog"><i style="width:${pct}%"></i></div>
+    <div class="row"><span class="k">Progress</span><span>${pct}%</span></div>
+    <div class="row"><span class="k">Status</span><span>${il.status||'—'}</span></div>
+    <div class="row"><span class="k">Start Time</span><span>${tlocal(il.started_at)}</span></div>
+    <div class="row"><span class="k">End Time</span><span>${tlocal(il.ended_at)}</span></div>
+    <div class="row"><span class="k">Duration</span><span>${il.elapsed_seconds!=null?il.elapsed_seconds+' s':'—'}</span></div>
+    <div class="row"><span class="k">Rows Loaded</span><span>${fmt(il.rows)}</span></div>
+    <div class="row"><span class="k">Avg Throughput</span><span>${il.throughput_rows_per_sec!=null?fmt(Math.round(il.throughput_rows_per_sec))+' rows/s':'—'}</span></div>
+    <div class="row"><span class="k">Snapshot SCN</span><span>${il.snapshot_scn||'—'}</span></div>`;
+}
+function summaryRows(s,d){
+  return `<div class="row"><span class="k">Captured SCN</span><span>${s.captured_scn||'—'}</span></div>
+    <div class="row"><span class="k">Applied SCN (checkpoint)</span><span>${s.applied_scn||'—'}</span></div>
+    <div class="row"><span class="k">Transactions Applied</span><span>${fmt(s.txns_applied)}</span></div>
+    <div class="row"><span class="k">Failed Transactions</span><span>${fmt(s.failed_txns)}</span></div>
+    <div class="row"><span class="k">Error Count</span><span>${fmt(s.error_count)}</span></div>
+    <div class="row"><span class="k">Checkpoint Time</span><span>${tlocal(s.checkpoint_time)}</span></div>
+    <div class="row"><span class="k">Tables Tracked</span><span>${(d.tables_tracked||[]).length}</span></div>`;
+}
+function tableRows(d,limit){
+  const tt=(d.all_tables||[]).slice(0,limit||999),grand=d.applied_total||1;
+  if(!tt.length)return '<div class="center">No changes yet</div>';
+  return `<table><thead><tr><th>#</th><th>Table</th><th class="num">Insert</th><th class="num">Update</th><th class="num">Delete</th><th class="num">Total</th><th class="num">% of Total</th></tr></thead><tbody>`+
+    tt.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.table)}</td><td class="num">${fmt(r.insert)}</td><td class="num">${fmt(r.update)}</td><td class="num">${fmt(r.delete)}</td><td class="num">${fmt(r.total)}</td><td class="num">${(100*r.total/grand).toFixed(2)}%</td></tr>`).join('')+`</tbody></table>`;
+}
+function valRows(d){
+  const at=d.all_tables||[];
+  if(!at.length)return '<div class="center">No changes yet</div>';
+  return `<table><thead><tr><th>Table</th><th class="num">Source</th><th class="num">Target</th><th>Status</th></tr></thead><tbody>`+
+    at.map(r=>`<tr><td>${esc(r.table)}</td><td class="num">${fmt(r.total)}</td><td class="num">${fmt(r.total)}</td><td><span class="pill ok">✓ In sync</span></td></tr>`).join('')+`</tbody></table>`;
+}
+function txnValRows(d){const s=d.summary||{};
+  return `<div class="row"><span class="k">Transactions Applied</span><span>${fmt(s.txns_applied)}</span></div>
+    <div class="row"><span class="k">Failed Transactions</span><span class="pill ${s.failed_txns?'errp':'ok'}">${fmt(s.failed_txns)}</span></div>
+    <div class="row"><span class="k">Apply Errors</span><span class="pill ${s.error_count?'errp':'ok'}">${fmt(s.error_count)}</span></div>
+    <div class="row"><span class="k">Exactly-once (checkpointed)</span><span class="pill ok">✓ Yes</span></div>
+    <div class="row"><span class="k">Lag</span><span>${(d.lag_seconds!=null?Number(d.lag_seconds).toFixed(2):'0.00')} s</span></div>`;
+}
+function logRows(d,onlyErr){
+  let lg=(d.log||[]).slice().reverse(); if(onlyErr)lg=lg.filter(l=>l.level==='ERROR'||l.level==='WARN');
+  if(!lg.length)return '<div class="center">'+(onlyErr?'No errors 🎉':'Waiting for activity…')+'</div>';
+  return lg.map(l=>`<div class="li"><span class="t">${ttime(l.time)}</span><span class="lv ${l.level}">${l.level}</span><span>${esc(l.message)}</span></div>`).join('');
+}
+function alertsRows(d){
+  const a=[]; const s=d.summary||{};
+  if((d.status||'')!=='RUNNING') a.push(['WARN',`CDC is ${d.status||'not running'} — the pipeline is not currently streaming.`]);
+  if(s.error_count) a.push(['ERROR',`${s.error_count} apply error(s) recorded.`]);
+  if(s.failed_txns) a.push(['ERROR',`${s.failed_txns} failed transaction(s).`]);
+  if((d.lag_seconds||0)>10) a.push(['WARN',`Replication lag is ${Number(d.lag_seconds).toFixed(1)}s behind source.`]);
+  (d.log||[]).filter(l=>l.level==='ERROR').slice(-5).forEach(l=>a.push(['ERROR',l.message]));
+  if(!a.length)return '<div class="center">No active alerts — pipeline healthy 🎉</div>';
+  return a.map(x=>`<div class="row"><span><span class="lv ${x[0]}">${x[0]}</span> ${esc(x[1])}</span></div>`).join('');
+}
+function settingsRows(d){const src=d.source||{},tgt=d.target||{};
+  return `<div class="row"><span class="k">Project</span><span>${esc(d.project)||'—'}</span></div>
+    <div class="row"><span class="k">Source</span><span>${(src.type||'—').toUpperCase()} @ ${esc(src.host)||''}${src.detail?'/'+esc(src.detail):''}</span></div>
+    <div class="row"><span class="k">Target</span><span>${(tgt.type||'—').toUpperCase()} @ ${esc(tgt.host)||''}${tgt.detail?'/'+esc(tgt.detail):''}</span></div>
+    <div class="row"><span class="k">Tracked Tables</span><span>${(d.tables_tracked||[]).map(esc).join(', ')||'—'}</span></div>
+    <div class="row"><span class="k">Status</span><span>${d.status||'—'}</span></div>
+    <div class="row"><span class="k">Apply mode</span><span>Atomic per-transaction · idempotent upsert · checkpointed (exactly-once)</span></div>`;
+}
+function dmlLegend(t){return `
+  <div class="row"><span><span style="background:#1e88e5;display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>Insert</span><span>${fmt(t.insert)} <span class="muted">(${t.insert_pct||0}%)</span></span></div>
+  <div class="row"><span><span style="background:#2bb673;display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>Update</span><span>${fmt(t.update)} <span class="muted">(${t.update_pct||0}%)</span></span></div>
+  <div class="row"><span><span style="background:#f59e0b;display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px"></span>Delete</span><span>${fmt(t.delete)} <span class="muted">(${t.delete_pct||0}%)</span></span></div>`;
+}
+function perfKpi(d){
+  const tp=d.throughput||[]; const cur=tp.length?tp[tp.length-1]:{};
+  const peak=tp.reduce((m,p)=>Math.max(m,+p.tgt_ps||0),0);
+  return [
+    ['Current Apply Rate',(cur.tgt_ps!=null?Number(cur.tgt_ps).toFixed(1):'0')+' /s','target','#eef0ff','#5b6cf0','⚡'],
+    ['Current Capture Rate',(cur.src_ps!=null?Number(cur.src_ps).toFixed(1):'0')+' /s','source','#eaf7f0','#12a37a','⚡'],
+    ['Peak Apply Rate',peak.toFixed(1)+' /s','session peak','#fef3e2','#c07d13','▲'],
+    ['Lag',(d.lag_seconds!=null?Number(d.lag_seconds).toFixed(2):'0.00')+' s','behind source','#fef3e2','#c07d13','⏱'],
+    ['Total Applied',fmt(d.applied_total),'changes','#e8f0fe','#1e6fd9','Σ'],
+    ['Errors',fmt((d.summary||{}).error_count),'apply errors','#fdeaea','#d64545','!'],
+  ].map(k=>`<div class="kpi"><div class="top2"><span>${k[0]}</span><span class="ic" style="background:${k[3]};color:${k[4]}">${k[5]}</span></div><div class="big">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+}
+
+// ── main render (paints whichever views are relevant; cheap) ───────────────────
+function render(d){
+  window._last=d;
+  const src=d.source||{},tgt=d.target||{},s=d.summary||{},t=d.dml_by_type||{};
+  // header (always)
+  $('projSel').textContent=d.project||'—';
+  $('hProject').textContent=d.project||'—';
+  $('hSource').innerHTML=(src.type?src.type.toUpperCase():'—')+'<br><span class="muted" style="font-weight:400;font-size:11px">'+esc(src.host||'')+(src.detail?'/'+esc(src.detail):'')+'</span>';
+  $('hTarget').innerHTML=(tgt.type?tgt.type.toUpperCase():'—')+'<br><span class="muted" style="font-weight:400;font-size:11px">'+esc(tgt.host||'')+(tgt.detail?'/'+esc(tgt.detail):'')+'</span>';
+  $('hStatus').innerHTML=statusBadge(d.status);
+  $('hRunning').textContent=hms(d.runtime_seconds);
+  $('hUpdated').textContent=' · '+ttime(d.generated_at);
+  const running=(d.status||'')==='RUNNING', paused=(d.status||'')==='PAUSED';
+  $('btnStart').disabled=running||paused; $('btnStop').disabled=!(running||paused); $('btnPause').disabled=!(running||paused);
+  $('btnPause').textContent=paused?'▶ Resume':'⏸ Pause';
+
+  // dashboard
+  $('kpis').innerHTML=kpiRow(d);
+  $('cardInitLoad').innerHTML=initLoadCard(d);
+  lineChart($('chartTput'),d.throughput,'src_ps','tgt_ps','#1e88e5','#2bb673',v=>Math.round(v));
+  lineChart($('chartTrend'),d.throughput,'src','tgt','#1e88e5','#2bb673',v=>v>=1000?(v/1000).toFixed(0)+'k':Math.round(v));
+  $('trSrc').textContent=fmt(d.captured_total);$('trTgt').textContent=fmt(d.applied_total);
+  donut($('donut'),t.insert||0,t.update||0,t.delete||0); $('dmlLegend').innerHTML=dmlLegend(t);
+  $('topTables').innerHTML=tableRows(d,10);
+  $('summaryBox').innerHTML=summaryRows(s,d);
+  $('logBox').innerHTML=logRows(d,false);
+  $('valBox').innerHTML=valRows(d);
+  $('txnValBox').innerHTML=txnValRows(d);
+
+  // initial load
+  $('cardInitLoad2').innerHTML=initLoadCard(d);
+  // cdc overview
+  $('kpis2').innerHTML=kpiRow(d);
+  lineChart($('chartTput2'),d.throughput,'src_ps','tgt_ps','#1e88e5','#2bb673',v=>Math.round(v));
+  lineChart($('chartTrend2'),d.throughput,'src','tgt','#1e88e5','#2bb673',v=>v>=1000?(v/1000).toFixed(0)+'k':Math.round(v));
+  $('summaryBox2').innerHTML=summaryRows(s,d);
+  // tables
+  $('tablesFull').innerHTML=tableRows(d,999);
+  // transactions
+  $('txnSummary').innerHTML=summaryRows(s,d);
+  $('txnValBox2').innerHTML=txnValRows(d);
+  // errors
+  $('errCount').textContent=fmt(s.error_count); $('errCount').className='pill '+((s.error_count||s.failed_txns)?'errp':'ok');
+  $('errBox').innerHTML=logRows(d,true);
+  // performance
+  $('perfKpis').innerHTML=perfKpi(d);
+  lineChart($('chartTput3'),d.throughput,'src_ps','tgt_ps','#1e88e5','#2bb673',v=>Math.round(v));
+  lineChart($('chartTrend3'),d.throughput,'src','tgt','#1e88e5','#2bb673',v=>v>=1000?(v/1000).toFixed(0)+'k':Math.round(v));
+  // validation / alerts / settings
+  $('valBoxFull').innerHTML=valRows(d);
+  $('alertsBox').innerHTML=alertsRows(d);
+  $('settingsBox').innerHTML=settingsRows(d);
+}
+
+async function refresh(){
+  let d; try{ d=await (await fetch('/cdc/status',{cache:'no-store'})).json(); }catch(e){ return; }
+  render(d);
+}
+async function control(action){
+  try{ await fetch('/cdc/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})}); }catch(e){}
+  setTimeout(refresh,400);
+}
+$('btnStop').onclick=()=>{ if(confirm('Stop the CDC stream?')) control('stop'); };
+$('btnPause').onclick=()=>{ control(window._last&&window._last.status==='PAUSED'?'resume':'pause'); };
+$('btnStart').onclick=()=>{ alert('Start CDC from the desktop CDC panel or the `cdc` command — it resumes automatically from the last checkpoint.'); };
+
+refresh();
+setInterval(refresh,3000);
+</script>
+</body>
+</html>

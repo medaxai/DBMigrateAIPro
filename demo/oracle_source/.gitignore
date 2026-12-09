@@ -1,0 +1,8 @@
+# Generated SQL data files — too large to commit (50+ GB)
+sql/08_data_facts/
+sql/*.log
+sql/output/
+
+# Local environment
+.env
+*.password

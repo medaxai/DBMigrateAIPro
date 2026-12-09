@@ -1,0 +1,64 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.egg
+*.egg-info/
+dist/
+build/
+*.spec
+
+# Virtual Environments
+venv/
+env/
+.venv/
+.env/
+
+# Logs
+logs/
+*.log
+
+# Distribution / Packaging
+site/
+*.whl
+*.tar.gz
+
+# IDE / Editor
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Reports
+reports/
+
+# Temp / Lock files
+~$*
+*.tmp
+
+# Secrets / Credentials
+*.env
+.env
+secrets.*
+config/secrets*
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Pre-demo smoke test scratch (Merkle proofs per run)
+scratch/demo_smoke_merkle/
+
+# Generated training data (ai/training/data_v2.py) - reproducible from the repo
+data/training/

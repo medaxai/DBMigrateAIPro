@@ -1,0 +1,782 @@
+"""
+PackageConverter -- flattens Oracle PL/SQL packages into PostgreSQL functions.
+
+Oracle packages have two parts:
+  * SPEC  (public interface -- procedure/function signatures, constants, types, variables)
+  * BODY  (implementation of each procedure/function)
+
+PostgreSQL has no package concept, so we:
+  1. Prefix every public procedure/function with  <pkg_name>__<proc_name>
+  2. Convert package constants -> immutable FUNCTION returning the constant
+  3. Convert package variables -> row in a per-session config table
+  4. Convert each procedure/function body through PLSQLTranspiler
+  5. Convert private helpers  ->  _<pkg_name>__<proc_name>  (underscore prefix)
+
+Output is a single .pg.sql file containing all derived functions + a comment block
+explaining manual items.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Optional
+
+from schema.ora_date import sysdate
+
+
+@dataclass
+class PackageObject:
+    name:       str
+    obj_type:   str       # PROCEDURE / FUNCTION / CONSTANT / VARIABLE / TYPE / CURSOR
+    spec_text:  str = ""  # declaration from SPEC
+    body_text:  str = ""  # implementation from BODY
+    is_private: bool = False
+    return_type: str = ""
+    params:     str = ""
+
+
+@dataclass
+class PackageConversionResult:
+    package_name:   str
+    pg_sql:         str        # complete PostgreSQL DDL
+    warnings:       list[str] = field(default_factory=list)
+    manual_items:   list[str] = field(default_factory=list)
+    objects_done:   int = 0
+    objects_manual: int = 0
+    #: [(routine name, its CREATE statement)] — so a caller can apply and
+    #: report each routine on its own instead of the whole package failing
+    #: on the first routine PostgreSQL rejects.
+    routines:       list = field(default_factory=list)
+    #: Routine names defined more than once (overloads) — only one version
+    #: is converted; the rest need a person.
+    overloaded:     list = field(default_factory=list)
+
+
+class PackageConverter:
+    """
+    Convert Oracle package SPEC + BODY -> PostgreSQL functions.
+
+    Usage::
+
+        conv = PackageConverter()
+        result = conv.convert(pkg_name, spec_source, body_source, target_schema="public")
+        print(result.pg_sql)
+    """
+
+    # Patterns
+    _RE_PROC_SPEC  = re.compile(
+        r"PROCEDURE\s+(\w+)\s*(\((?:[^()]|\([^()]*\))*\))?\s*;",
+        re.IGNORECASE | re.DOTALL,
+    )
+    _RE_FUNC_SPEC  = re.compile(
+        r"FUNCTION\s+(\w+)\s*(\((?:[^()]|\([^()]*\))*\))?\s*RETURN\s+([^;]+?)\s*;",
+        re.IGNORECASE | re.DOTALL,
+    )
+    _RE_CONST      = re.compile(
+        r"(\w+)\s+CONSTANT\s+([\w\s(,)]+?)\s*:=\s*(.+?)\s*;",
+        re.IGNORECASE,
+    )
+    _RE_VAR        = re.compile(
+        r"(\w+)\s+([\w\s(,)%]+?)\s*(?::=\s*(.+?))?\s*;",
+        re.IGNORECASE,
+    )
+    _RE_PROC_BODY  = re.compile(
+        r"(?:PROCEDURE|FUNCTION)\s+(\w+)\s*(\([^)]*\))?\s*"
+        r"(?:RETURN\s+[\w\s%]+?)?\s*(?:IS|AS)\s*"
+        r"(.*?)\s*END\s+\1\s*;",
+        re.IGNORECASE | re.DOTALL,
+    )
+
+    # Oracle -> PG type map (simplified)
+    _TYPE_MAP = {
+        "NUMBER": "NUMERIC", "VARCHAR2": "VARCHAR", "NVARCHAR2": "VARCHAR",
+        "DATE": "TIMESTAMP", "CLOB": "TEXT", "BLOB": "BYTEA",
+        "BOOLEAN": "BOOLEAN", "PLS_INTEGER": "INTEGER",
+        "BINARY_INTEGER": "INTEGER", "FLOAT": "DOUBLE PRECISION",
+        "CHAR": "CHAR", "NCHAR": "CHAR", "INTEGER": "INTEGER",
+        "LONG": "TEXT", "RAW": "BYTEA", "XMLTYPE": "XML",
+    }
+
+    def convert(
+        self,
+        pkg_name:      str,
+        spec_source:   str,
+        body_source:   str,
+        target_schema: str = "public",
+        type_catalog:  dict = None,
+        column_resolver=None,
+        synonyms:      dict = None,
+        package_exceptions: dict = None,
+        package_types: dict = None,
+        package_state: dict = None,
+        pipelined: dict = None,
+    ) -> PackageConversionResult:
+        from schema.transpiler import PLSQLTranspiler
+
+        result  = PackageConversionResult(package_name=pkg_name, pg_sql="")
+        prefix  = pkg_name.lower()
+        parts   = []
+        transpiler = PLSQLTranspiler(type_catalog=type_catalog, synonyms=synonyms,
+                                     package_exceptions=package_exceptions)
+        transpiler.package_state = dict(package_state or {})
+        transpiler.column_resolver = column_resolver
+        # PIPELINED functions: other packages' as PKG.NAME, this one's by name too.
+        own = PLSQLTranspiler.pipelined_functions({pkg_name: spec_source})
+        transpiler.pipelined = {**(pipelined or {}), **own,
+                                **{k.split(".", 1)[1]: v for k, v in own.items() if "." in k}}
+
+        parts.append(f"-- ===============================================")
+        parts.append(f"-- Package: {pkg_name}  ->  PostgreSQL functions")
+        parts.append(f"-- Generated by DBMigrate Pro (PackageConverter)")
+        parts.append(f"-- ===============================================\n")
+
+        # -- 1. The body: routines, its own declarations, its init block ------
+        from schema.package_calls import strip_comments
+        body_clean = strip_comments(body_source)
+        spec_plain = strip_comments(spec_source)
+
+        # Split BODY into individual objects using END <name>; markers
+        obj_blocks = self._split_body(body_clean, pkg_name)
+        # Declarations before the first routine (private globals, types,
+        # constants, exceptions) and the initialization section (BEGIN ... at
+        # the end of the body, run once per session in Oracle).
+        # Local subprograms (PL/pgSQL cannot nest them) become private
+        # routines <routine>__<local> of the package.
+        from schema.local_subprograms import hoist
+        for key in list(obj_blocks):
+            text, extra = hoist(obj_blocks[key], key.split("#")[0].lower())
+            if extra:
+                obj_blocks[key] = text
+                for n, src in extra:
+                    obj_blocks[n.upper()] = src
+                result.warnings.append(f"{key}: local subprogram(s) {', '.join(n for n, _ in extra)} "
+                                       f"converted as routines of their own")
+        body_decl = self.body_declarations(body_clean)
+        init_block = self.init_block(body_clean)
+        decl_text = f"{spec_plain}\n{body_decl}"
+
+        # -- 2. Constants (spec and body) -> IMMUTABLE functions ------------
+        consts = []
+        for m in self._RE_CONST.finditer(decl_text):
+            const_name, dtype, value = m.group(1), m.group(2).strip(), m.group(3).strip()
+            pg_type = PLSQLTranspiler._map_type(dtype)
+            func_name = f"{prefix}__{const_name.lower()}"
+            ddl = (f"CREATE OR REPLACE FUNCTION {target_schema}.{func_name}()\n"
+                   f"RETURNS {pg_type} LANGUAGE sql IMMUTABLE AS\n"
+                   f"$$ SELECT ({self._const_value(value)})::{pg_type} $$")
+            consts.append((const_name, f"{const_name.lower()} (CONSTANT)", ddl))
+            parts.append(f"-- Constant: {const_name}\n{ddl};\n")
+            result.objects_done += 1
+        if consts:
+            # Unqualified references inside this package's routines.
+            obj_blocks = {k: self._const_refs(v, consts, target_schema, prefix)
+                          for k, v in obj_blocks.items()}
+            if init_block:
+                init_block = self._const_refs(init_block, consts, target_schema, prefix)
+
+        # Types declared in the spec or the body (TABLE OF / VARRAY / RECORD /
+        # REF CURSOR / INDEX BY) become schema-level types <pkg>__<type>,
+        # created first; the routines' references are renamed to them.
+        from schema.package_types import rename_types, spec_types
+        from schema.type_converter import build_catalog, convert_oracle_types
+        # Exceptions declared in the spec or body (with their PRAGMA
+        # EXCEPTION_INIT) are visible in every routine; carry the declarations
+        # into each routine that names one, so all map to the same SQLSTATE.
+        spec_exc = {m.group(1).upper(): m.group(0) for m in re.finditer(
+            r"(?i)\b([A-Za-z_][\w$#]*)\s+EXCEPTION\s*;", decl_text)}
+        for ename in list(spec_exc):
+            pm = re.search(rf"(?i)PRAGMA\s+EXCEPTION_INIT\s*\(\s*{re.escape(ename)}\s*,\s*-?\s*\d+\s*\)\s*;",
+                           decl_text)
+            if pm:
+                spec_exc[ename] += " " + pm.group(0)
+
+        type_sources, type_rename = spec_types(pkg_name, spec_source)
+        if body_decl:
+            b_src, b_ren = spec_types(pkg_name, f"PACKAGE {pkg_name} AS\n{body_decl}\nEND {pkg_name};")
+            type_sources.update(b_src)
+            type_rename.update(b_ren)
+
+        # -- 3. Package variables (spec and body) ---------------------------
+        # Scalars -> session settings: set_config(name, value, false) /
+        # current_setting(name, true), rewritten in every routine below
+        # (_rewrite_state). Collections and records -> a local copy in each
+        # routine that uses one, loaded from the session setting at its start
+        # and written back after each assignment (_complex_state).
+        raw_vars = self.package_variables(spec_source) + self.package_variables(
+            f"PACKAGE {pkg_name} AS\n{body_decl}\nEND {pkg_name};")
+        known_types = {k.upper() for k in (type_catalog or {})}
+        var_cols, complex_vars = [], []
+        for n, t, d in raw_vars:
+            tu = t.upper()
+            if (type_rename.get(tu) not in (None, "REFCURSOR")) or tu in known_types:
+                complex_vars.append((n, t))
+            else:
+                var_cols.append((n, self.scalar_type(t, column_resolver), d))
+        if var_cols or complex_vars:
+            parts.append(
+                "-- Package variables -> session settings (set_config / current_setting):\n"
+                + "\n".join(f"--   {prefix}.{n}  {t}  default {d}" for n, t, d in var_cols)
+                + "".join(f"\n--   {prefix}.{n}  {t}  (local copy per routine)" for n, t in complex_vars)
+                + "\n")
+            result.warnings.append(
+                "Package variables became session settings "
+                f"({', '.join(f'{prefix}.{n}' for n, *_ in var_cols + complex_vars)}): values are "
+                "kept per session as text, as Oracle keeps package state per session")
+        if init_block:
+            # Oracle runs it once per session, on the package's first use.
+            obj_blocks["PKG_INIT"] = f"PROCEDURE pkg_init IS\nBEGIN\n{init_block}\nEND pkg_init;"
+        if complex_vars:
+            obj_blocks = {k: self._inject_declarations(v, [f"{n} {t};" for n, t in complex_vars
+                                                           if re.search(rf"(?i)(?<![\w$#.]){re.escape(n)}\b", v)])
+                          for k, v in obj_blocks.items()}
+        if spec_exc:
+            obj_blocks = {k: self._inject_declarations(v, [d for n, d in spec_exc.items()
+                                                           if re.search(rf"(?i)\b{re.escape(n)}\b", v)])
+                          for k, v in obj_blocks.items()}
+
+        type_ddl = []
+        # Types of other packages (pkg_posting.t_legs): renamed the same way,
+        # and created here too (the DDL is idempotent) — this package may be
+        # converted before the one that declares them.
+        foreign: dict = {}
+        for k in list(obj_blocks):
+            obj_blocks[k], f = self.foreign_types(obj_blocks[k], pkg_name, package_types)
+            foreign.update(f)
+        type_sources = {**foreign, **type_sources}
+        if type_rename or foreign:
+            if type_rename:
+                obj_blocks = {k: rename_types(v, type_rename) for k, v in obj_blocks.items()}
+            transpiler.types.update(build_catalog(type_sources))
+            for tname, stmts, note in convert_oracle_types(type_sources, target_schema,
+                                                           column_resolver):
+                if stmts:
+                    type_ddl.append((f"{tname.lower()} (TYPE)", ";\n".join(stmts)))
+                if note:
+                    result.warnings.append(f"type {tname}: {note}")
+        type_ddl += [(label, ddl) for _, label, ddl in consts]
+
+        # Routines that COMMIT/ROLLBACK become PROCEDUREs (CALLed); the rest
+        # of the procedures are functions returning void (PERFORMed).
+        txn = {n.split("#")[0] for n, s in obj_blocks.items()
+               if re.match(r"\s*PROCEDURE\b", s, re.IGNORECASE) and transpiler.has_txn_control(s)}
+        transpiler.txn_procs = {n.upper() for n in txn}
+
+        # Overloads: every version is converted under the same flattened name
+        # — PostgreSQL overloads by argument types, so calls resolve as in
+        # Oracle. (They used to be keyed by name, and all but one vanished.)
+        # Versions whose PostgreSQL argument types coincide (DATE and
+        # TIMESTAMP both become timestamp) would replace each other; those are
+        # reported in result.overloaded for a person to rename.
+        from collections import Counter
+        counts = Counter(k.split("#")[0] for k in obj_blocks)
+        for n, c in counts.items():
+            if c > 1:
+                result.warnings.append(f"{n} is overloaded ({c} versions): each converted as a "
+                                       f"PostgreSQL overload of the same function")
+        signatures: dict = {}
+
+        # The spec's routine names (only the names matter here — parameter
+        # lists with deeply nested defaults defeated a full-signature regex
+        # and made public routines private).
+        pub_names = {m.group(1).upper() for m in re.finditer(
+            r"(?i)\b(?:PROCEDURE|FUNCTION)\s+\"?([\w$#]+)", strip_comments(spec_source or ""))}
+
+        # With no SPEC to consult there is no way to tell public from private.
+        # Treating everything as private would rename every call site behind an
+        # underscore, so default to public instead.
+        spec_known = bool(pub_names)
+
+        # Routine name -> flattened function name, used afterwards to rewrite
+        # intra-package calls. Without this pass a routine that calls a sibling
+        # still names the Oracle routine, which does not exist on the target.
+        rename_map: dict[str, str] = {}
+        emitted: list[str] = []
+
+        for obj_key, obj_source in obj_blocks.items():
+            obj_name = obj_key.split("#")[0]          # an overload's own name
+            is_private = spec_known and obj_name.upper() not in pub_names
+            fn_prefix  = f"_{prefix}" if is_private else prefix
+            pg_name    = f"{fn_prefix}__{obj_name.lower()}"
+            full_name  = f"{target_schema}.{pg_name}"
+
+            # Run transpiler
+            try:
+                tres = transpiler.transpile(obj_source)
+                converted = self._rewrite_state(tres.converted, prefix, var_cols)
+                if complex_vars:
+                    converted = self._complex_state(converted, prefix, [n for n, _ in complex_vars])
+                if init_block and obj_name.upper() != "PKG_INIT":
+                    # Oracle's initialization section: once per session, first use.
+                    init_fn = f"{target_schema}.{'_' if spec_known else ''}{prefix}__pkg_init"
+                    converted = self._after_outer_begin(
+                        converted, f"IF current_setting('{prefix}.__init', true) IS DISTINCT FROM '1' THEN "
+                                   f"PERFORM set_config('{prefix}.__init', '1', false); PERFORM {init_fn}(); END IF;")
+
+                # PRAGMA AUTONOMOUS_TRANSACTION: the body <name>_atx and the dblink
+                # helpers get package-prefixed, schema-qualified names (two packages
+                # may both have a LOG_MSG; the second session must not depend on the
+                # caller's search_path to find them).
+                if re.search(rf"(?i)\b{re.escape(obj_name)}_atx\b", converted):
+                    converted = re.sub(rf"(?i)\b{re.escape(obj_name)}_atx\b",
+                                       f"{target_schema}.{pg_name}_atx", converted)
+                    converted = re.sub(r"\bdbm_atx_(conn|open)\(",
+                                       rf"{target_schema}.dbm_atx_\1(", converted)
+
+                # Replace original name with prefixed PG name in header
+                converted = re.sub(
+                    rf'(?<![\w.]){re.escape(obj_name)}\b',
+                    pg_name, converted, count=1, flags=re.IGNORECASE,
+                )
+                # Inject schema into the routine's own CREATE OR REPLACE
+                converted = re.sub(
+                    rf'(CREATE\s+OR\s+REPLACE\s+(?:PROCEDURE|FUNCTION)\s+)(?={re.escape(pg_name)}\b)',
+                    rf'\g<1>{target_schema}.',
+                    converted, count=1, flags=re.IGNORECASE,
+                )
+
+                # PostgreSQL identifies a function by its IN argument types
+                # (without length/precision); a second version with the same
+                # identity would silently replace the first.
+                hm = re.search(r"(?is)CREATE\s+OR\s+REPLACE\s+(?:PROCEDURE|FUNCTION)\s+[\w.\"]+\s*\((.*?)\)\s*\n",
+                               converted)
+                sig_types = []
+                for p in self._split_params(hm.group(1) if hm else ""):
+                    words = p.split()
+                    if len(words) < 2 or words[1].upper() == "OUT":
+                        continue
+                    t = " ".join(w for w in words[1:] if w.upper() not in ("IN", "INOUT", "NOCOPY"))
+                    sig_types.append(re.sub(r"\s*\(.*$", "", t.split(" DEFAULT")[0]).strip().lower())
+                sig = (pg_name, tuple(sig_types))
+                if sig in signatures:
+                    result.overloaded.append(obj_key.replace("#", " #"))
+                    result.warnings.append(
+                        f"{obj_name}: overload with the same PostgreSQL argument types as another "
+                        f"version ({', '.join(sig_types) or 'no arguments'}) — rename one by hand")
+                    continue
+                signatures[sig] = obj_key
+
+                rename_map[obj_name.upper()] = full_name
+                emitted.append((obj_key.replace("#", " #"),
+                    f"-- {'Private' if is_private else 'Public'} "
+                    f"{'procedure' if 'PROCEDURE' in obj_source[:60].upper() else 'function'}: "
+                    f"{obj_name}\n"
+                    + converted + "\n"
+                ))
+                for w in tres.warnings:
+                    result.warnings.append(f"{obj_name}: {w}")
+                result.objects_done += 1
+
+            except Exception as exc:
+                parts.append(
+                    f"-- WARNING  MANUAL CONVERSION REQUIRED: {obj_name}\n"
+                    f"-- Error: {exc}\n"
+                    f"-- Original:\n"
+                    + "\n".join(f"-- {l}" for l in obj_source.splitlines()) + "\n"
+                )
+                result.manual_items.append(obj_name)
+                result.objects_manual += 1
+
+        # -- 3b. Rewrite intra-package calls to the flattened names -----------
+        # Only call sites are rewritten: the name must be followed by '(' and
+        # must not already be qualified, so the CREATE headers and any column
+        # of the same name are left alone.
+        for routine_name, text in emitted:
+            for oracle_name, pg_full in rename_map.items():
+                text = re.sub(
+                    rf"(?<![\w.]){re.escape(oracle_name)}\s*\(",
+                    f"{pg_full}(",
+                    text, flags=re.IGNORECASE,
+                )
+                # A sibling procedure called with no argument list: "proc;"
+                verb = "CALL" if oracle_name in transpiler.txn_procs else "PERFORM"
+                text = re.sub(
+                    rf"(?i)((?:;|\bBEGIN\b|\bTHEN\b|\bELSE\b|\bLOOP\b)\s*)(?:CALL\s+|PERFORM\s+)?"
+                    rf"{re.escape(oracle_name)}\s*(?:\(\s*\))?\s*;",
+                    rf"\g<1>{verb} {pg_full}();", text)
+            # Undo the rewrite where it hit this function's own CREATE header.
+            text = re.sub(
+                r"(CREATE\s+OR\s+REPLACE\s+(?:FUNCTION|PROCEDURE)\s+)"
+                rf"{re.escape(target_schema)}\.{re.escape(target_schema)}\.",
+                rf"\g<1>{target_schema}.",
+                text, flags=re.IGNORECASE,
+            )
+            parts.append(text)
+            result.routines.append((routine_name, text))
+
+        # The spec's types run before every routine that uses them.
+        result.routines[:0] = type_ddl
+        parts[:0] = [ddl + ";" for _, ddl in type_ddl]
+
+        # -- 4. Synonyms for original package.proc() call style ---------------
+        if pub_names:
+            parts.append(
+                f"\n-- -- Call-site compatibility comments --\n"
+                f"-- Replace  {pkg_name.upper()}.proc_name(...)  with  "
+                f"{target_schema}.{prefix}__proc_name(...)\n"
+            )
+
+        result.pg_sql = "\n".join(parts)
+        return result
+
+    # -- Helpers --------------------------------------------------------------
+
+    _NOT_A_VARIABLE = re.compile(
+        r"^(?:PROCEDURE|FUNCTION|TYPE|SUBTYPE|CURSOR|PRAGMA|END|BEGIN|CREATE)\b"
+        r"|\bEXCEPTION\s*$|\bCONSTANT\b", re.IGNORECASE)
+
+    @classmethod
+    def package_variables(cls, spec_source: str) -> list:
+        """``[(name, oracle_type, default)]`` for the spec's package-level
+        variables — and nothing else.
+
+        The old line regex took routine parameters (``p_posted``), record
+        fields (``depth``), exception declarations and the word ``set`` for
+        variables, and missed the real ``g_call_count``; rewriting a
+        parameter as a session setting silently breaks the routine. Here the
+        spec is cut to its declaration section, everything inside
+        parentheses (signatures, record bodies, type sizes) is removed, and
+        only ``name type [:= value]`` statements at the top level count.
+        """
+        text = re.sub(r"--[^\n]*", "", spec_source or "")
+        m = re.search(r"\bPACKAGE\s+[\w.\"]+\s+(?:AUTHID\s+\w+\s+)?(?:IS|AS)\b", text,
+                      re.IGNORECASE)
+        if m:
+            text = text[m.end():]
+        end = re.search(r"\bEND\b[\s\w\"]*;\s*(?:/\s*)?$", text, re.IGNORECASE)
+        if end:
+            text = text[:end.start()]
+        # Drop parenthesised text, innermost first.
+        prev = None
+        while prev != text:
+            prev, text = text, re.sub(r"\([^()]*\)", "", text)
+        out = []
+        for stmt in text.split(";"):
+            s = " ".join(stmt.split())
+            if not s or cls._NOT_A_VARIABLE.search(s):
+                continue
+            vm = re.match(r"^(\w+)\s+([\w%.$#]+(?:\s+[\w%.$#]+)?)\s*(?::=\s*(.+))?$", s)
+            if vm and vm.group(2).upper() not in ("IS", "AS"):
+                out.append((vm.group(1).lower(), vm.group(2), (vm.group(3) or "NULL").strip()))
+        return out
+
+    @staticmethod
+    def _rewrite_state(text: str, prefix: str, var_cols: list) -> str:
+        """Package variables → session settings, in one routine's text.
+
+        ``v := expr;``  → ``PERFORM set_config('pkg.v', (expr)::text, false);``
+        ``v`` (read)    → ``COALESCE(current_setting('pkg.v', true), 'dflt')::type``
+                          (``NULLIF(..., '')::type`` when there is no default)
+        """
+        for name, pg_type, default in var_cols:
+            key = f"{prefix}.{name}"
+            d = (default or "NULL").strip()
+            if d.upper() == "NULL":
+                read = f"NULLIF(current_setting('{key}', true), '')::{pg_type}"
+            else:
+                lit = d.strip("'").replace("'", "''")
+                read = f"COALESCE(NULLIF(current_setting('{key}', true), ''), '{lit}')::{pg_type}"
+            ref = rf"(?<![\w.'$]){re.escape(name)}(?![\w$])"
+
+            def assign(m: re.Match, _ref=ref, _read=read, _key=key) -> str:
+                rhs = re.sub(_ref, _read, m.group(2), flags=re.IGNORECASE)
+                return f"{m.group(1)}PERFORM set_config('{_key}', ({rhs})::text, false);"
+
+            text = re.sub(rf"(?im)((?:^|;|\bBEGIN\b|\bTHEN\b|\bELSE\b|\bLOOP\b)[ \t]*){re.escape(name)}\s*:=\s*(.+?);",
+                          assign, text)
+
+            # SELECT/FETCH/RETURNING ... INTO v: into a local, then stored.
+            local = f"__pv_{name}"
+
+            def into(m: re.Match, _key=key, _local=local) -> str:
+                if re.search(r"(?i)\b(?:INSERT|MERGE)\s*$", text[max(0, m.start() - 12):m.start()]):
+                    return m.group(0)
+                return f"{m.group(1)}{_local}{m.group(2)} PERFORM set_config('{_key}', {_local}::text, false);"
+            new = re.sub(rf"(?is)(\bINTO\s+(?:STRICT\s+)?(?:[\w$#.]+\s*,\s*)*){re.escape(name)}(?![\w$#])([^;]*;)",
+                         into, text)
+            if new != text:
+                text = PackageConverter._declare(new, f"{local} {pg_type};")
+            text = re.sub(ref, read, text, flags=re.IGNORECASE)
+        return text
+
+    @staticmethod
+    def _declare(converted: str, decl: str) -> str:
+        """Add one declaration to a converted routine's DECLARE section
+        (opening one before the body's BEGIN if there is none)."""
+        body = re.search(r"(?is)\bAS\s+\$\$(?:\s*#variable_conflict\s+\w+)?", converted)
+        if not body:
+            return converted
+        rest = converted[body.end():]
+        d, b = re.search(r"(?i)\bDECLARE\b", rest), re.search(r"(?i)\bBEGIN\b", rest)
+        if d and (not b or d.start() < b.start()):
+            at = body.end() + d.end()
+            return converted[:at] + f"\n  {decl}" + converted[at:]
+        if not b:
+            return converted
+        at = body.end() + b.start()
+        return converted[:at] + f"DECLARE\n  {decl}\n" + converted[at:]
+
+    @staticmethod
+    def _inject_declarations(routine: str, decls: list) -> str:
+        """Insert declarations right after a routine header's IS/AS."""
+        if not decls:
+            return routine
+        depth, i = 0, 0
+        while i < len(routine):                      # skip the parameter list
+            if routine[i] == "(":
+                depth += 1
+            elif routine[i] == ")":
+                depth -= 1
+            elif depth == 0 and re.match(r"(?i)\b(IS|AS)\b", routine[i:]) and \
+                    (i == 0 or not (routine[i - 1].isalnum() or routine[i - 1] == "_")):
+                at = i + 2
+                return routine[:at] + "\n  " + "\n  ".join(decls) + routine[at:]
+            i += 1
+        return routine
+
+    @staticmethod
+    def exceptions_by_package(specs: dict) -> dict:
+        """{"PKG.E_NAME": "-20101" | None} for every exception declared in a
+        package spec, with its PRAGMA EXCEPTION_INIT code. Other packages and
+        standalone routines raise and catch them as pkg.e_name."""
+        from schema.package_calls import strip_comments
+        out: dict = {}
+        for pkg, spec in (specs or {}).items():
+            plain = strip_comments(spec or "")
+            for m in re.finditer(r"(?i)\b([A-Za-z_][\w$#]*)\s+EXCEPTION\s*;", plain):
+                name = m.group(1)
+                pm = re.search(rf"(?i)PRAGMA\s+EXCEPTION_INIT\s*\(\s*{re.escape(name)}\s*,\s*(-?\s*\d+)\s*\)\s*;", plain)
+                out[f"{pkg.upper()}.{name.upper()}"] = pm.group(1).replace(" ", "") if pm else None
+        return out
+
+    # -- Package state: body declarations, init block, constants, variables --
+
+    @staticmethod
+    def body_declarations(body: str) -> str:
+        """The body's own declaration section: everything between
+        ``PACKAGE BODY x AS`` and its first routine (or its initialization
+        BEGIN, or its END)."""
+        m = re.search(r"(?is)\bPACKAGE\s+BODY\s+[\w.\"$#]+\s+(?:IS|AS)\b", body or "")
+        if not m:
+            return ""
+        rest = body[m.end():]
+        r = re.search(r"(?is)\b(?:PROCEDURE|FUNCTION)\s+[\w$#\"]+|\bBEGIN\b|\bEND\s+[\w$#\"]*\s*;\s*/?\s*$", rest)
+        return (rest[:r.start()] if r else rest).strip()
+
+    @classmethod
+    def init_block(cls, body: str) -> str:
+        """The statements of the body's initialization section
+        (``BEGIN ... END pkg;`` after the last routine), or ""."""
+        m = re.search(r"(?is)\bPACKAGE\s+BODY\s+[\w.\"$#]+\s+(?:IS|AS)\b", body or "")
+        if not m:
+            return ""
+        rest = body[m.end():]
+        members = cls._members(body)
+        if members:
+            last = members[-1][1].rstrip()
+            i = rest.rfind(last)
+            if i < 0:
+                return ""
+            tail = rest[i + len(last):]
+        else:
+            tail = rest[len(cls.body_declarations(body)) + (len(rest) - len(rest.lstrip())):]
+        mt = re.match(r"(?is)\s*BEGIN\b(.*)\bEND\b\s*[\w$#\"]*\s*;?\s*/?\s*$", tail)
+        return mt.group(1).strip() if mt and mt.group(1).strip() else ""
+
+    @staticmethod
+    def _const_value(value: str) -> str:
+        """A constant's initial value as a PostgreSQL expression."""
+        v = sysdate(value)          # truncated to the second; LOCALTIMESTAMP(0) rounded
+        return re.sub(r"(?i)\bSYSTIMESTAMP\b", "CURRENT_TIMESTAMP", v)
+
+    @staticmethod
+    def _const_refs(text: str, consts: list, schema: str, prefix: str) -> str:
+        """Unqualified (or own-package-qualified) constant references in one
+        routine → the constant's function."""
+        from schema.savepoints import _mask
+        for name, *_ in consts:
+            # a local of the same name hides the constant
+            if re.search(rf"(?im)^\s*{re.escape(name)}\s+(?!:=)[A-Za-z]", text):
+                continue
+            mask = _mask(text)
+            pat = rf"(?i)(?<![\w$#.])(?:{re.escape(prefix)}\s*\.\s*)?{re.escape(name)}(?![\w$#])(?!\s*\()"
+            for m in reversed(list(re.finditer(pat, mask))):
+                text = text[:m.start()] + f"{schema}.{prefix}__{name.lower()}()" + text[m.end():]
+        return text
+
+    @staticmethod
+    def scalar_type(oracle_type: str, column_resolver=None) -> str:
+        """PostgreSQL type of a scalar package variable (``t.c%TYPE`` resolved
+        from the source dictionary when possible)."""
+        from schema.transpiler import PLSQLTranspiler
+        t = oracle_type.strip()
+        m = re.match(r"(?i)^([\w$#]+)\.([\w$#]+)%TYPE$", t)
+        if m and column_resolver:
+            r = column_resolver(m.group(1), m.group(2))
+            if r:
+                return r
+        if "%" in t:
+            return "TEXT"
+        return PLSQLTranspiler._map_type(t)
+
+    @staticmethod
+    def _after_outer_begin(converted: str, stmt: str) -> str:
+        """Insert ``stmt`` right after the routine body's outermost BEGIN."""
+        from schema.transpiler import PLSQLTranspiler
+        body = re.search(r"(?is)\bAS\s+\$\$", converted)
+        if not body:
+            return converted
+        blank = PLSQLTranspiler._blank_literals(converted)
+        b = re.search(r"(?i)\bBEGIN\b", blank[body.end():])
+        if not b:
+            return converted
+        at = body.end() + b.end()
+        return converted[:at] + "\n  " + stmt + converted[at:]
+
+    @classmethod
+    def _complex_state(cls, converted: str, prefix: str, names: list) -> str:
+        """Collection / record package variables: the routine's local copy
+        is loaded from the session setting when it starts and written back
+        after every assignment."""
+        body = re.search(r"(?is)\bAS\s+\$\$", converted)
+        if not body:
+            return converted
+        loads = []
+        for n in names:
+            N = re.escape(n)
+            decl = re.search(rf"(?im)^\s*{N}\s+([^;:]+?)\s*(?::=[^;]*)?;", converted[body.end():])
+            if not decl:
+                continue
+            t, key = decl.group(1).strip(), f"{prefix}.{n.lower()}"
+            empty = "'{}'" if (t.endswith("]") or t.lower() == "jsonb") else "NULL"
+            loads.append(f"{n} := COALESCE(NULLIF(current_setting('{key}', true), ''), {empty})::{t};")
+            head, tail = converted[:body.end() + decl.end()], converted[body.end() + decl.end():]
+            tail = re.sub(rf"(?im)^([ \t]*{N}\s*(?:\[[^\]]*\])?(?:\.[\w$#]+)?\s*:=[^;]*;)",
+                          rf"\1 PERFORM set_config('{key}', {n}::text, false);", tail)
+            converted = head + tail
+        if loads:
+            converted = cls._after_outer_begin(converted, " ".join(loads))
+        return converted
+
+    @classmethod
+    def state_by_package(cls, specs: dict, column_resolver=None) -> dict:
+        """{PKG: {"consts": {C: pg_type}, "vars": {V: (pg_type, default)}}}
+        for every package spec: what other code may use as pkg.c / pkg.v."""
+        from schema.package_calls import strip_comments
+        from schema.package_types import spec_types
+        from schema.transpiler import PLSQLTranspiler
+        out: dict = {}
+        for pkg, spec in (specs or {}).items():
+            plain = strip_comments(spec or "")
+            consts = {m.group(1).upper(): PLSQLTranspiler._map_type(m.group(2).strip())
+                      for m in cls._RE_CONST.finditer(plain)}
+            _, rename = spec_types(pkg, plain)
+            vars_ = {n.upper(): (cls.scalar_type(t, column_resolver), d)
+                     for n, t, d in cls.package_variables(plain)
+                     if rename.get(t.upper()) in (None, "REFCURSOR")}
+            if consts or vars_:
+                out[pkg.upper()] = {"consts": consts, "vars": vars_}
+        return out
+
+    @staticmethod
+    def types_by_package(specs: dict) -> dict:
+        """{PKG: (type sources, rename map)} for the TYPE declarations of every
+        package spec (schema.package_types.spec_types), so a routine of one
+        package can use another's types as pkg.t_name."""
+        from schema.package_types import spec_types
+        out: dict = {}
+        for pkg, spec in (specs or {}).items():
+            sources, rename = spec_types(pkg, spec or "")
+            if rename:
+                out[pkg.upper()] = (sources, rename)
+        return out
+
+    @staticmethod
+    def foreign_types(text: str, own: str, package_types: dict):
+        """Types of *other* packages referenced as ``pkg.t_name`` in ``text``:
+        returns (text with those references renamed, {source name: TYPE source}
+        of every type those packages declare — they may refer to each other)."""
+        sources: dict = {}
+        for pkg, (srcs, rename) in (package_types or {}).items():
+            if pkg == (own or "").upper():
+                continue
+            names = "|".join(sorted((re.escape(n) for n in rename), key=len, reverse=True))
+            pat = re.compile(rf"(?i)(?<![\w$#.]){re.escape(pkg)}\s*\.\s*({names})(?![\w$#])")
+            if not pat.search(text):
+                continue
+            text = pat.sub(lambda m, r=rename: r[m.group(1).upper()], text)
+            sources.update(srcs)
+        return text, sources
+
+    @staticmethod
+    def _split_params(text: str) -> list:
+        """Split a parameter list on top-level commas."""
+        from schema.transpiler import PLSQLTranspiler
+        return PLSQLTranspiler._split_top_level(text or "")
+
+    def _split_body(self, body: str, pkg_name: str) -> dict[str, str]:
+        """
+        Split package body text into {obj_name: full_source} dict.
+        Uses END <name>; as delimiter.
+        """
+        out = {}
+        for name, chunk in self._members(body):
+            # Overloads share a name: keep every version (NAME, NAME#2, ...).
+            key, n = name.upper(), 2
+            while key in out:
+                key, n = f"{name.upper()}#{n}", n + 1
+            out[key] = chunk
+        return out
+
+    @staticmethod
+    def _members(body: str) -> list:
+        """[(name, source)] for each top-level PROCEDURE/FUNCTION of a package
+        body, found by block depth rather than by the next header. A regex
+        header match (the old way) broke on parameter defaults holding calls
+        (DEFAULT TRUNC(SYSDATE)), on %TYPE return types, and on local
+        subprograms, each splitting one routine into several broken pieces.
+
+        A member starts at PROCEDURE/FUNCTION at depth 0 that is followed by
+        IS/AS before any ';' (a forward declaration ends in ';'). Every such
+        header — the member's and any local subprogram's inside it — awaits
+        one BEGIN..END block; the member ends at the ';' after the END that
+        satisfies the last one. BEGIN and CASE open a block; END closes one
+        except END IF / END LOOP."""
+        from schema.savepoints import _mask
+        mask = _mask(body)
+        tok = re.compile(r"(?i)\b(PROCEDURE|FUNCTION|BEGIN|CASE|END(?:\s+(?:IF|LOOP|CASE)\b)?)\b")
+        out, stack, pending, start, name = [], [], 0, None, ""
+        for m in tok.finditer(mask):
+            word = re.sub(r"\s+", " ", m.group(1).upper())
+            if word in ("END IF", "END LOOP"):
+                continue
+            if word == "END CASE":
+                word = "END"                       # closes the CASE statement it ends
+            if word in ("PROCEDURE", "FUNCTION"):
+                hdr = re.match(r"(?is)(?:PROCEDURE|FUNCTION)\s+\"?([\w$#]+)\"?(.*?)(;|\b(?:IS|AS)\b)",
+                               mask[m.start():])
+                if not hdr or hdr.group(3) == ";" or stack:
+                    continue                       # forward declaration, or the word inside code
+                if pending == 0:
+                    start, name = m.start(), hdr.group(1)
+                pending += 1
+            elif word in ("BEGIN", "CASE"):
+                if pending:
+                    stack.append(word)
+            elif word == "END":
+                if not stack:
+                    continue                       # the package body's own END
+                closed = stack.pop()
+                # Only the END of a subprogram's outermost BEGIN completes it;
+                # a CASE ... END expression (in a cursor, say) does not.
+                if closed == "BEGIN" and not stack and pending:
+                    pending -= 1
+                    if pending == 0:
+                        semi = mask.find(";", m.end())
+                        end = len(body) if semi < 0 else semi + 1
+                        out.append((name, body[start:end].strip()))
+                        start = None
+        return out
+
+    def _map_type(self, oracle_type: str) -> str:
+        key = oracle_type.strip().upper().split('(')[0].split('%')[0].strip()
+        return self._TYPE_MAP.get(key, "TEXT")

@@ -1,0 +1,241 @@
+{
+  "embedder": "hashing-v1-512",
+  "metrics": {
+    "gate_admit_answerable": 0.9347826086956522,
+    "gate_reject_decline": 0.9090909090909091,
+    "hit@1": 0.7391304347826086,
+    "mrr@10": 0.8048913043478261,
+    "recall@5": 0.8913043478260869
+  },
+  "min_coverage": 0.35,
+  "queries": {
+    "id-autonomous": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-createsubscriber": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-dbms-scheduler": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-logminer-scn": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-ora-12899": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-pg-cron": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-pg-hint-plan": {
+      "admitted": true,
+      "rank": 1
+    },
+    "id-rownum": {
+      "admitted": true,
+      "rank": 2
+    },
+    "lex-aq": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-aurora": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-autovacuum": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-charset": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-date-time": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-dblinks": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-dup-key": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-dynamic-sql": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-empty-string": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-hints": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-lob": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-mv-refresh": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-packages": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-partitions": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-patroni": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-plsql-swaps": {
+      "admitted": true,
+      "rank": 2
+    },
+    "lex-pooling": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-rls": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-spatial": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-streaming": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-synonyms": {
+      "admitted": true,
+      "rank": 1
+    },
+    "lex-triggers": {
+      "admitted": true,
+      "rank": 1
+    },
+    "off-bike": {
+      "admitted": false,
+      "rank": null
+    },
+    "off-france": {
+      "admitted": false,
+      "rank": null
+    },
+    "off-pizza": {
+      "admitted": false,
+      "rank": null
+    },
+    "off-poem": {
+      "admitted": false,
+      "rank": null
+    },
+    "off-puppy": {
+      "admitted": false,
+      "rank": null
+    },
+    "off-stocks": {
+      "admitted": false,
+      "rank": null
+    },
+    "off-worldcup": {
+      "admitted": false,
+      "rank": null
+    },
+    "para-ai-invents": {
+      "admitted": true,
+      "rank": 1
+    },
+    "para-awr": {
+      "admitted": true,
+      "rank": 1
+    },
+    "para-batch-jobs": {
+      "admitted": true,
+      "rank": 2
+    },
+    "para-before-start": {
+      "admitted": true,
+      "rank": 3
+    },
+    "para-cli": {
+      "admitted": true,
+      "rank": 8
+    },
+    "para-crash-restart": {
+      "admitted": false,
+      "rank": 5
+    },
+    "para-data-correct": {
+      "admitted": true,
+      "rank": 1
+    },
+    "para-data-leaves": {
+      "admitted": false,
+      "rank": 5
+    },
+    "para-exadata": {
+      "admitted": true,
+      "rank": 1
+    },
+    "para-export-backup": {
+      "admitted": true,
+      "rank": null
+    },
+    "para-how-long": {
+      "admitted": true,
+      "rank": null
+    },
+    "para-id-collision": {
+      "admitted": true,
+      "rank": 1
+    },
+    "para-management": {
+      "admitted": true,
+      "rank": 6
+    },
+    "para-minimal-outage": {
+      "admitted": false,
+      "rank": null
+    },
+    "para-server-size": {
+      "admitted": true,
+      "rank": 1
+    },
+    "para-slow-after-move": {
+      "admitted": true,
+      "rank": 2
+    },
+    "unc-forms": {
+      "admitted": false,
+      "rank": null
+    },
+    "unc-ora-01031": {
+      "admitted": false,
+      "rank": null
+    },
+    "unc-rac": {
+      "admitted": true,
+      "rank": null
+    },
+    "unc-tde-wallet": {
+      "admitted": false,
+      "rank": null
+    }
+  }
+}

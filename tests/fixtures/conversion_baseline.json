@@ -1,0 +1,333 @@
+{
+  "format": 2,
+  "created_at": "2026-11-17T10:53:26Z",
+  "tool_version": "",
+  "snapshots": {
+    "autonomous_audit.sql": {
+      "case": "autonomous_audit.sql",
+      "object_name": "AUDIT_LOGIN",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003",
+        "SEM013A"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "converted_sha": "34234e7539b5fdc3"
+    },
+    "date_arithmetic.sql": {
+      "case": "date_arithmetic.sql",
+      "object_name": "BILLING_WINDOW",
+      "object_type": "function",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003",
+        "SEM010",
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 6,
+      "converted_sha": "83b65cee65c1b2da"
+    },
+    "dynamic_sql.sql": {
+      "case": "dynamic_sql.sql",
+      "object_name": "PURGE_PARTITION",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "converted_sha": "89a2b1e524e21282"
+    },
+    "empty_string_check.sql": {
+      "case": "empty_string_check.sql",
+      "object_name": "NORMALISE_CODE",
+      "object_type": "function",
+      "outcome": "converted_clean",
+      "rule_ids": [],
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "converted_sha": "32cd0f9106b6f457"
+    },
+    "function_deterministic.sql": {
+      "case": "function_deterministic.sql",
+      "object_name": "FULL_NAME",
+      "object_type": "function",
+      "outcome": "requires_manual_review",
+      "rule_ids": [
+        "STR001"
+      ],
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "converted_sha": "52e2166a815431dc"
+    },
+    "function_tax_lookup.sql": {
+      "case": "function_tax_lookup.sql",
+      "object_name": "CALC_TAX",
+      "object_type": "function",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 2,
+      "converted_sha": "42ade45da1fec22d"
+    },
+    "goto_label.sql": {
+      "case": "goto_label.sql",
+      "object_name": "RETRY_PAYMENT",
+      "object_type": "procedure",
+      "outcome": "requires_manual_review",
+      "rule_ids": [
+        "PRF010",
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 1,
+      "medium": 1,
+      "converted_sha": "52b454094dc01bfa"
+    },
+    "hierarchical_query.sql": {
+      "case": "hierarchical_query.sql",
+      "object_name": "ORG_DEPTH",
+      "object_type": "function",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "converted_sha": "ae83307c46f4b4a3"
+    },
+    "implicit_cursor_attrs.sql": {
+      "case": "implicit_cursor_attrs.sql",
+      "object_name": "DEACTIVATE_STALE_USERS",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003",
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "converted_sha": "0124cdd76053e809"
+    },
+    "legacy_outer_join.sql": {
+      "case": "legacy_outer_join.sql",
+      "object_name": "CUSTOMER_ORDER_COUNT",
+      "object_type": "function",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "converted_sha": "e67f1d82d80d8d9d"
+    },
+    "lob_handling.sql": {
+      "case": "lob_handling.sql",
+      "object_name": "STORE_DOCUMENT",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003",
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "converted_sha": "dc19a26011cbadb9"
+    },
+    "merge_upsert.sql": {
+      "case": "merge_upsert.sql",
+      "object_name": "SYNC_CUSTOMER_TOTALS",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003",
+        "SEM011"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "converted_sha": "aefbeced59b981d6"
+    },
+    "nested_collection.sql": {
+      "case": "nested_collection.sql",
+      "object_name": "BULK_ADJUST_PRICES",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 2,
+      "converted_sha": "803e247e52288b96"
+    },
+    "package_body_hr.sql": {
+      "case": "package_body_hr.sql",
+      "object_name": "HR_ADMIN",
+      "object_type": "package",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "PKG002",
+        "SEM003",
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 5,
+      "converted_sha": "036b88ce06337dcd"
+    },
+    "pipelined_rows.sql": {
+      "case": "pipelined_rows.sql",
+      "object_name": "ACTIVE_PRODUCTS",
+      "object_type": "function",
+      "outcome": "converted_clean",
+      "rule_ids": [],
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "converted_sha": "5b643fbca93f1757"
+    },
+    "procedure_cursor_loop.sql": {
+      "case": "procedure_cursor_loop.sql",
+      "object_name": "ARCHIVE_OLD_ORDERS",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003",
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 3,
+      "converted_sha": "fdeffed1ef63a595"
+    },
+    "procedure_simple.sql": {
+      "case": "procedure_simple.sql",
+      "object_name": "APPLY_SALARY_RAISE",
+      "object_type": "procedure",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 2,
+      "converted_sha": "57f88f30f7e1e7a3"
+    },
+    "rowid_navigation.sql": {
+      "case": "rowid_navigation.sql",
+      "object_name": "DEDUPE_CONTACTS",
+      "object_type": "procedure",
+      "outcome": "requires_manual_review",
+      "rule_ids": [
+        "SEM006"
+      ],
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "converted_sha": "2535be89138d2bdd"
+    },
+    "rownum_paging.sql": {
+      "case": "rownum_paging.sql",
+      "object_name": "TOP_CUSTOMER",
+      "object_type": "function",
+      "outcome": "converted_clean",
+      "rule_ids": [],
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "converted_sha": "05ae6da225dd5d4e"
+    },
+    "rowtype_parameter.sql": {
+      "case": "rowtype_parameter.sql",
+      "object_name": "UPSERT_EMPLOYEE",
+      "object_type": "procedure",
+      "outcome": "converted_clean",
+      "rule_ids": [],
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "converted_sha": "d62026898e9fa8f5"
+    },
+    "scheduler_job.sql": {
+      "case": "scheduler_job.sql",
+      "object_name": "SCHEDULE_NIGHTLY_ROLLUP",
+      "object_type": "procedure",
+      "outcome": "partially_converted",
+      "rule_ids": [
+        "RES010",
+        "SEM003"
+      ],
+      "critical": 0,
+      "high": 1,
+      "medium": 1,
+      "converted_sha": "527f63bf21ba138b"
+    },
+    "string_functions.sql": {
+      "case": "string_functions.sql",
+      "object_name": "DESCRIBE_STATUS",
+      "object_type": "function",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "TYP001"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "converted_sha": "a82d1cca1ffb023d"
+    },
+    "trigger_row_audit.sql": {
+      "case": "trigger_row_audit.sql",
+      "object_name": "TRG_EMPLOYEES_AUDIT",
+      "object_type": "trigger",
+      "outcome": "converted_with_changes",
+      "rule_ids": [
+        "SEM003"
+      ],
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "converted_sha": "49b71d4da0f33b19"
+    },
+    "trigger_sequence_pk.sql": {
+      "case": "trigger_sequence_pk.sql",
+      "object_name": "TRG_ORDERS_BI",
+      "object_type": "trigger",
+      "outcome": "converted_clean",
+      "rule_ids": [],
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "converted_sha": "ccdc3205812b9d9e"
+    },
+    "utl_file_export.sql": {
+      "case": "utl_file_export.sql",
+      "object_name": "EXPORT_LEDGER",
+      "object_type": "procedure",
+      "outcome": "partially_converted",
+      "rule_ids": [
+        "RES011"
+      ],
+      "critical": 0,
+      "high": 4,
+      "medium": 0,
+      "converted_sha": "a279f410f33c7c57"
+    }
+  }
+}

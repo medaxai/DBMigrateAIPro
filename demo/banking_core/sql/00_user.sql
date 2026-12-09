@@ -1,0 +1,41 @@
+-- BANKCORE: core-banking test schema (metadata only) for Oracle -> PostgreSQL
+-- conversion testing. Run as a DBA account (apply.py uses the ERAS dev account).
+-- Local development database only: the password below is a test value.
+
+BEGIN
+  FOR u IN (SELECT username FROM dba_users WHERE username = 'BANKCORE') LOOP
+    FOR s IN (SELECT sid, serial# FROM v$session WHERE username = 'BANKCORE') LOOP
+      EXECUTE IMMEDIATE 'ALTER SYSTEM KILL SESSION ''' || s.sid || ',' || s.serial# || ''' IMMEDIATE';
+    END LOOP;
+    EXECUTE IMMEDIATE 'DROP USER bankcore CASCADE';
+  END LOOP;
+END;
+/
+BEGIN
+  FOR r IN (SELECT synonym_name FROM dba_synonyms WHERE owner = 'PUBLIC' AND table_owner = 'BANKCORE') LOOP
+    EXECUTE IMMEDIATE 'DROP PUBLIC SYNONYM "' || r.synonym_name || '"';
+  END LOOP;
+  FOR r IN (SELECT role FROM dba_roles WHERE role LIKE 'BANK\_%' ESCAPE '\') LOOP
+    EXECUTE IMMEDIATE 'DROP ROLE ' || r.role;
+  END LOOP;
+  FOR r IN (SELECT namespace FROM dba_context WHERE namespace = 'BANK_CTX') LOOP
+    EXECUTE IMMEDIATE 'DROP CONTEXT bank_ctx';
+  END LOOP;
+END;
+/
+CREATE USER bankcore IDENTIFIED BY bankcore DEFAULT TABLESPACE users TEMPORARY TABLESPACE temp QUOTA UNLIMITED ON users;
+GRANT CONNECT, RESOURCE, CTXAPP TO bankcore;
+GRANT CREATE VIEW, CREATE MATERIALIZED VIEW, CREATE SYNONYM, CREATE PUBLIC SYNONYM, CREATE DATABASE LINK,
+      CREATE JOB, CREATE DIMENSION, CREATE ROLE, QUERY REWRITE, ON COMMIT REFRESH, CREATE ANY CONTEXT,
+      CREATE ANY DIRECTORY, CREATE OPERATOR, CREATE INDEXTYPE, CREATE CLUSTER, CREATE RULE SET, CREATE RULE,
+      CREATE EVALUATION CONTEXT, MANAGE SCHEDULER, CREATE ATTRIBUTE DIMENSION, CREATE HIERARCHY,
+      CREATE ANALYTIC VIEW, DEBUG CONNECT SESSION, CREATE LIBRARY TO bankcore;
+-- SYS packages cannot be re-granted by a DBA-role account; these roles cover
+-- anonymous blocks (VPD policy, AQ queues). Stored code uses PUBLIC packages only.
+GRANT EXECUTE_CATALOG_ROLE, SELECT_CATALOG_ROLE, AQ_ADMINISTRATOR_ROLE, AQ_USER_ROLE, SCHEDULER_ADMIN TO bankcore;
+GRANT EXECUTE ON ctxsys.ctx_ddl TO bankcore;
+BEGIN
+  DBMS_AQADM.GRANT_SYSTEM_PRIVILEGE('ENQUEUE_ANY', 'BANKCORE', FALSE);
+  DBMS_AQADM.GRANT_SYSTEM_PRIVILEGE('DEQUEUE_ANY', 'BANKCORE', FALSE);
+END;
+/

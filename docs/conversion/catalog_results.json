@@ -1,0 +1,3028 @@
+[
+ {
+  "id": "TYP-01",
+  "area": "Data types",
+  "title": "NUMBER / NUMBER(p,s) variables",
+  "postgres": "numeric(p,s); integers may be integer/bigint for speed",
+  "sources": [
+   "aws-sct",
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-02",
+  "area": "Data types",
+  "title": "VARCHAR2 / NVARCHAR2",
+  "postgres": "varchar(n) (PostgreSQL lengths are in characters)",
+  "sources": [
+   "aws-sct",
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-03",
+  "area": "Data types",
+  "title": "DATE carries a time of day",
+  "postgres": "timestamp(0) \u2014 Oracle DATE has hours/minutes/seconds",
+  "sources": [
+   "pgwiki",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-04",
+  "area": "Data types",
+  "title": "PLS_INTEGER / BINARY_INTEGER",
+  "postgres": "integer",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-05",
+  "area": "Data types",
+  "title": "BOOLEAN variables",
+  "postgres": "boolean (identical in PL/pgSQL)",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-06",
+  "area": "Data types",
+  "title": "CLOB / BLOB variables",
+  "postgres": "text / bytea",
+  "sources": [
+   "pgwiki",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-07",
+  "area": "Data types",
+  "title": "%TYPE anchored declarations",
+  "postgres": "%TYPE works the same in PL/pgSQL",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "%TYPE attribute used \u2014 ensure referenced table/column exists in PG"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-08",
+  "area": "Data types",
+  "title": "%ROWTYPE records",
+  "postgres": "%ROWTYPE works the same",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-09",
+  "area": "Data types",
+  "title": "RAW(n)",
+  "postgres": "bytea (no length)",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_09 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-10",
+  "area": "Data types",
+  "title": "BINARY_FLOAT / BINARY_DOUBLE",
+  "postgres": "real / double precision",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_10 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-11",
+  "area": "Data types",
+  "title": "ROWID / UROWID",
+  "postgres": "no stable row address: ctid (unstable) or a key column",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": true,
+  "note": "PostgreSQL: type \"ctid\" does not exist; needs design review",
+  "warnings": [
+   "probe_typ_11 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "manual"
+ },
+ {
+  "id": "TYP-12",
+  "area": "Data types",
+  "title": "XMLTYPE",
+  "postgres": "xml type + xpath()",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": true,
+  "note": "converted text compiles, but needs design review",
+  "warnings": [
+   "probe_typ_12 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "manual"
+ },
+ {
+  "id": "TYP-13",
+  "area": "Data types",
+  "title": "INTERVAL DAY TO SECOND",
+  "postgres": "interval; NUMTODSINTERVAL(n,'DAY') \u2192 n * interval '1 day'",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_typ_13 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-14",
+  "area": "Data types",
+  "title": "TIMESTAMP WITH TIME ZONE keeps the zone",
+  "postgres": "timestamptz stores UTC and converts on display; keep the zone in its own column if needed",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: timestamptz keeps the instant, not the original time zone name",
+  "warnings": [
+   "probe_typ_14 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "FN-01",
+  "area": "Built-in functions",
+  "title": "NVL",
+  "postgres": "coalesce(a, b)",
+  "sources": [
+   "pgwiki",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-02",
+  "area": "Built-in functions",
+  "title": "NVL2",
+  "postgres": "CASE WHEN a IS NOT NULL THEN b ELSE c END",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-03",
+  "area": "Built-in functions",
+  "title": "DECODE",
+  "postgres": "CASE \u2014 note DECODE matches NULL = NULL, CASE x WHEN NULL never does",
+  "sources": [
+   "pgwiki",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-04",
+  "area": "Built-in functions",
+  "title": "SYSDATE / SYSTIMESTAMP",
+  "postgres": "clock_timestamp()/now() (transaction start vs statement)",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: SYSDATE is statement time; now() is transaction start (clock_timestamp() matches)",
+  "warnings": [
+   "probe_fn_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "FN-05",
+  "area": "Built-in functions",
+  "title": "ADD_MONTHS",
+  "postgres": "date + interval 'n months'",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-06",
+  "area": "Built-in functions",
+  "title": "MONTHS_BETWEEN",
+  "postgres": "oracle_months_between() from the compatibility pack \u2014 Oracle's fractional result",
+  "sources": [
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-07",
+  "area": "Built-in functions",
+  "title": "LAST_DAY",
+  "postgres": "date_trunc('month', d) + interval '1 month - 1 day'",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-08",
+  "area": "Built-in functions",
+  "title": "TRUNC(date)",
+  "postgres": "date_trunc('day', d)",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-09",
+  "area": "Built-in functions",
+  "title": "TO_DATE / TO_CHAR format models",
+  "postgres": "to_date/to_timestamp; most format models match, 'J' and 'SSSSS' differ",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: most format models match; 'J', 'SSSSS', 'RR' and NLS-dependent masks differ",
+  "warnings": [
+   "probe_fn_09 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "FN-10",
+  "area": "Built-in functions",
+  "title": "INSTR with start/occurrence",
+  "postgres": "strpos() for 2 args; a helper for start/occurrence",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_10 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "INSTR with a start position or occurrence count has no PostgreSQL equivalent \u2014 implement oracle_instr() as a user-defined function"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-11",
+  "area": "Built-in functions",
+  "title": "SUBSTR with negative start",
+  "postgres": "right(s, n) \u2014 PostgreSQL substr counts from the start only",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_11 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-12",
+  "area": "Built-in functions",
+  "title": "LISTAGG",
+  "postgres": "string_agg(x, ',' ORDER BY x)",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_12 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-13",
+  "area": "Built-in functions",
+  "title": "SYS_GUID",
+  "postgres": "gen_random_uuid()",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_13 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-14",
+  "area": "Built-in functions",
+  "title": "REGEXP_LIKE",
+  "postgres": "s ~ pattern",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_14 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-15",
+  "area": "Built-in functions",
+  "title": "REGEXP_SUBSTR / REGEXP_INSTR / REGEXP_COUNT",
+  "postgres": "substring(s from pattern) / regexp_matches / regexp_count (PG15+)",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_15 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-16",
+  "area": "Built-in functions",
+  "title": "GREATEST / LEAST with NULL",
+  "postgres": "ora_greatest / ora_least (compatibility pack): NULL when any argument is NULL, as in Oracle \u2014 PostgreSQL's own GREATEST/LEAST ignore NULLs",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_16 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-17",
+  "area": "Built-in functions",
+  "title": "TO_NUMBER",
+  "postgres": "cast or to_number(s, fmt)",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_17 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-18",
+  "area": "Built-in functions",
+  "title": "USER / SYS_CONTEXT('USERENV', ...)",
+  "postgres": "current_user; SYS_CONTEXT \u2192 current_setting()/inet_client_addr()",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_18 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-19",
+  "area": "Built-in functions",
+  "title": "NUMTODSINTERVAL / NUMTOYMINTERVAL",
+  "postgres": "n * interval '1 hour'",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_19 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-20",
+  "area": "Built-in functions",
+  "title": "EMPTY_CLOB() / EMPTY_BLOB()",
+  "postgres": "'' / ''::bytea",
+  "sources": [
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_20 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-01",
+  "area": "SQL syntax",
+  "title": "FROM DUAL",
+  "postgres": "SELECT without FROM",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-02",
+  "area": "SQL syntax",
+  "title": "ROWNUM limit",
+  "postgres": "LIMIT n (ROWNUM is assigned before ORDER BY)",
+  "sources": [
+   "pgwiki",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows",
+   "ROWNUM row cap converted to LIMIT 1. Oracle applied ROWNUM before ORDER BY and LIMIT applies after, so verify the rows selected are the ones intended."
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-03",
+  "area": "SQL syntax",
+  "title": "seq.NEXTVAL / CURRVAL",
+  "postgres": "nextval('seq') / currval('seq')",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-04",
+  "area": "SQL syntax",
+  "title": "MINUS",
+  "postgres": "EXCEPT",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-05",
+  "area": "SQL syntax",
+  "title": "MERGE INTO",
+  "postgres": "MERGE (PostgreSQL 15+) or INSERT ... ON CONFLICT",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "MERGE INTO: PG 15+ supports MERGE; for older PG use INSERT ... ON CONFLICT"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-06",
+  "area": "SQL syntax",
+  "title": "Subquery in FROM without alias",
+  "postgres": "PostgreSQL < 16 requires an alias",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-07",
+  "area": "SQL syntax",
+  "title": "q'[...]' alternative quoting",
+  "postgres": "standard '' quoting or $$...$$",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-08",
+  "area": "SQL syntax",
+  "title": "Optimizer hints /*+ ... */",
+  "postgres": "comments, ignored (pg_hint_plan if needed)",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-09",
+  "area": "SQL syntax",
+  "title": "Database links  obj@link",
+  "postgres": "foreign tables via oracle_fdw/postgres_fdw in a schema per link",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_09 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "Database link REMOTE_DB: objects now read from schema remote_db \u2014 create it with oracle_fdw: CREATE SERVER remote_db FOREIGN DATA WRAPPER oracle_fdw ...; IMPORT FOREIGN SCHEMA \"<remote schema>\" FROM SERVER remote_db INTO remote_db",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-10",
+  "area": "SQL syntax",
+  "title": "Synonyms (private and PUBLIC, chains, over database links)",
+  "postgres": "a table/view synonym becomes a view of the same name (writable, WITH security_invoker; PUBLIC ones in schema public, after the schema's own names); sequence/routine/package synonyms are replaced in converted code by the object they name",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/synonyms.py; live: write-through view fires the table's triggers; a view keeps the columns the table had when it was created; application SQL must name sequences/routines directly",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "SQL-11",
+  "area": "SQL syntax",
+  "title": "PIVOT / UNPIVOT",
+  "postgres": "PIVOT: aggregate(...) FILTER (WHERE col = value) grouped by the source's other columns (the source must be a subquery naming its columns; a bare table is explained, not guessed); UNPIVOT: CROSS JOIN LATERAL (VALUES ...), NULLs dropped unless INCLUDE NULLS",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_11 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "PIVOT rewritten as aggregates with FILTER (WHERE ...) grouped by the source's other columns",
+   "UNPIVOT rewritten as CROSS JOIN LATERAL (VALUES ...); rows with a NULL value dropped (EXCLUDE NULLS)",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-12",
+  "area": "SQL syntax",
+  "title": "MODEL clause",
+  "postgres": "window functions / recursive CTE",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "SQL-13",
+  "area": "SQL syntax",
+  "title": "FOR UPDATE WAIT n / SKIP LOCKED",
+  "postgres": "FOR UPDATE SKIP LOCKED / NOWAIT; WAIT n \u2192 lock_timeout",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-14",
+  "area": "SQL syntax",
+  "title": "INSERT ALL / INSERT FIRST (multi-table insert)",
+  "postgres": "one statement of data-modifying CTEs: the source query runs once; FIRST adds '(earlier condition) IS NOT TRUE' to each later branch; ELSE when no WHEN is true",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "INSERT FIRST rewritten as one statement of data-modifying CTEs (the source query runs once, as in Oracle)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-15",
+  "area": "SQL syntax",
+  "title": "DML error logging (LOG ERRORS)",
+  "postgres": "row-by-row loop, each row in a sub-block: failing rows go to the error table with ORA_ERR_NUMBER$ / MESG$ / ROWID$ / OPTYP$ / TAG$ and their values; past REJECT LIMIT the statement is undone and the row's error raised",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: statement-level triggers fire once per row; past the reject limit the error rows survive only if the caller handles the error (Oracle logs them autonomously)",
+  "warnings": [
+   "LOG ERRORS rewritten as a row-by-row loop: statement-level triggers fire per row; past the reject limit the error rows survive only if the caller handles the error (Oracle logs them autonomously)"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "SQL-16",
+  "area": "SQL syntax",
+  "title": "GROUPING SETS / CUBE / ROLLUP",
+  "postgres": "supported natively",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_16 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-01",
+  "area": "Joins & hierarchical queries",
+  "title": "(+) outer join, two tables",
+  "postgres": "LEFT JOIN",
+  "sources": [
+   "pgwiki",
+   "ora2pg",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows",
+   "Oracle (+) outer joins rewritten as LEFT JOINs (optional table on the (+) side)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-02",
+  "area": "Joins & hierarchical queries",
+  "title": "(+) outer join chain over 3+ tables",
+  "postgres": "LEFT JOINs ordered by dependency; constant filters on the optional side go in ON",
+  "sources": [
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows",
+   "Oracle (+) outer joins rewritten as LEFT JOINs (optional table on the (+) side)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-03",
+  "area": "Joins & hierarchical queries",
+  "title": "CONNECT BY hierarchy",
+  "postgres": "WITH RECURSIVE (LEVEL carried as a counter; add a cycle guard)",
+  "sources": [
+   "pgwiki",
+   "ora2pg",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "CONNECT BY rewritten as a WITH RECURSIVE CTE and LEVEL as a carried counter \u2014 add a cycle guard if the data can contain one, which Oracle's NOCYCLE handled for you",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-04",
+  "area": "Joins & hierarchical queries",
+  "title": "CONNECT BY string split idiom",
+  "postgres": "LATERAL regexp_matches(s, pattern, 'g')",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "CONNECT BY string split rewritten with regexp_matches(..., 'g')"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-05",
+  "area": "Joins & hierarchical queries",
+  "title": "CONNECT BY LEVEL row generator",
+  "postgres": "generate_series(1, n)",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "CONNECT BY LEVEL row generator rewritten with generate_series",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-06",
+  "area": "Joins & hierarchical queries",
+  "title": "SYS_CONNECT_BY_PATH / CONNECT_BY_ROOT / CONNECT_BY_ISLEAF",
+  "postgres": "columns carried by the recursive CTE: path built with concat() (NULL adds an empty segment, as in Oracle), root copied down, leaf = no child row",
+  "sources": [
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SYS_CONNECT_BY_PATH, CONNECT_BY_ROOT, CONNECT_BY_ISLEAF rewritten as column(s) carried by the recursive CTE",
+   "CONNECT BY rewritten as a WITH RECURSIVE CTE and LEVEL as a carried counter \u2014 add a cycle guard if the data can contain one, which Oracle's NOCYCLE handled for you"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-01",
+  "area": "PL/SQL statements",
+  "title": "SELECT INTO must raise NO_DATA_FOUND / TOO_MANY_ROWS",
+  "postgres": "SELECT ... INTO STRICT",
+  "sources": [
+   "pgwiki",
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-02",
+  "area": "PL/SQL statements",
+  "title": "INSERT after a cursor-FOR loop SELECT",
+  "postgres": "INSERT INTO unchanged (no STRICT)",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-03",
+  "area": "PL/SQL statements",
+  "title": "Implicit cursor-FOR loop record",
+  "postgres": "declare r RECORD",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-04",
+  "area": "PL/SQL statements",
+  "title": "EXECUTE IMMEDIATE ... INTO ... USING",
+  "postgres": "EXECUTE ... INTO ... USING with $1 placeholders",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "Dynamic SQL placeholders (:n / :name) renumbered as $1, $2 ... \u2014 check statements whose text is built across several variables",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-05",
+  "area": "PL/SQL statements",
+  "title": "Bare procedure call statement",
+  "postgres": "PERFORM other_proc(1) (procedures convert to void functions)",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-06",
+  "area": "PL/SQL statements",
+  "title": "GOTO to end of loop",
+  "postgres": "CONTINUE; other GOTOs need restructuring",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "GOTO next_i (jump to the end of the loop) rewritten as CONTINUE;"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-07",
+  "area": "PL/SQL statements",
+  "title": "Trailing comment after END",
+  "postgres": "dropped",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-08",
+  "area": "PL/SQL statements",
+  "title": "Named END label  END proc_name;",
+  "postgres": "END;",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-09",
+  "area": "PL/SQL statements",
+  "title": "Conditional compilation $IF / $$PLSQL_UNIT",
+  "postgres": "no preprocessor in PL/pgSQL: resolved at conversion as Oracle resolves it at compile time (source version, $$PLSQL_UNIT/LINE, the unit's PLSQL_CCFLAGS); only the branch that compiled is kept",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "conditional compilation resolved for Oracle 19.0: only the branches that source compiled are kept",
+   "probe_pls_09 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-10",
+  "area": "PL/SQL statements",
+  "title": "RETURNING ... INTO",
+  "postgres": "identical",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-11",
+  "area": "PL/SQL statements",
+  "title": "SQL%ROWCOUNT",
+  "postgres": "GET DIAGNOSTICS v = ROW_COUNT",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-12",
+  "area": "PL/SQL statements",
+  "title": "SQL%FOUND / %NOTFOUND",
+  "postgres": "FOUND / NOT FOUND",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-13",
+  "area": "PL/SQL statements",
+  "title": "Anonymous bind variables :x in static SQL",
+  "postgres": "use the parameter name directly",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_13 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "Bind references :p_dept in static SQL now use the variables directly",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-01",
+  "area": "Cursors",
+  "title": "Explicit cursor declaration",
+  "postgres": "c1 CURSOR IS/FOR ... (name first)",
+  "sources": [
+   "measured",
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-02",
+  "area": "Cursors",
+  "title": "Parameterised cursor with defaults",
+  "postgres": "c1 CURSOR (p numeric) FOR ... (no defaults)",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-03",
+  "area": "Cursors",
+  "title": "OPEN/FETCH/CLOSE loop",
+  "postgres": "identical, %NOTFOUND \u2192 NOT FOUND",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-04",
+  "area": "Cursors",
+  "title": "SYS_REFCURSOR OUT parameter",
+  "postgres": "refcursor parameter / RETURNS refcursor",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-05",
+  "area": "Cursors",
+  "title": "TYPE ... IS REF CURSOR",
+  "postgres": "refcursor",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-06",
+  "area": "Cursors",
+  "title": "%ISOPEN",
+  "postgres": "track open state in a variable",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "%ISOPEN used \u2014 replace with manual open/close tracking"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "CUR-07",
+  "area": "Cursors",
+  "title": "%ROWCOUNT on an explicit cursor",
+  "postgres": "count fetched rows in a variable",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_cur_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-01",
+  "area": "Exceptions & errors",
+  "title": "NO_DATA_FOUND / TOO_MANY_ROWS handlers",
+  "postgres": "same names in PL/pgSQL (requires INTO STRICT)",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_exc_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-02",
+  "area": "Exceptions & errors",
+  "title": "DUP_VAL_ON_INDEX",
+  "postgres": "unique_violation",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-03",
+  "area": "Exceptions & errors",
+  "title": "RAISE_APPLICATION_ERROR",
+  "postgres": "RAISE EXCEPTION '...' USING ERRCODE",
+  "sources": [
+   "pgwiki",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_exc_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-04",
+  "area": "Exceptions & errors",
+  "title": "User-defined exceptions",
+  "postgres": "RAISE EXCEPTION with a custom SQLSTATE",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_exc_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "User-defined exceptions mapped to SQLSTATE codes: e_bad -> UE001"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-05",
+  "area": "Exceptions & errors",
+  "title": "PRAGMA EXCEPTION_INIT",
+  "postgres": "map ORA- code to a SQLSTATE condition (foreign_key_violation)",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_exc_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "User-defined exceptions mapped to SQLSTATE codes: e_fk -> foreign_key_violation"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-06",
+  "area": "Exceptions & errors",
+  "title": "SQLCODE / SQLERRM",
+  "postgres": "SQLSTATE / SQLERRM (SQLCODE is text in PG)",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_exc_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SQLCODE \u2192 SQLSTATE: PostgreSQL error codes are 5-character SQLSTATE strings, not Oracle's negative numbers"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-07",
+  "area": "Exceptions & errors",
+  "title": "WHEN OTHERS THEN NULL (swallowed errors)",
+  "postgres": "same syntax; flag for review \u2014 it hides failures",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "EXC-08",
+  "area": "Exceptions & errors",
+  "title": "DBMS_UTILITY.FORMAT_ERROR_BACKTRACE",
+  "postgres": "GET STACKED DIAGNOSTICS ... PG_EXCEPTION_CONTEXT",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_exc_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "DBMS_UTILITY.FORMAT_ERROR_BACKTRACE \u2192 SQLERRM (message only); for line numbers use GET STACKED DIAGNOSTICS v := PG_EXCEPTION_CONTEXT"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-01",
+  "area": "Collections & object types",
+  "title": "Schema OBJECT type",
+  "postgres": "composite type",
+  "sources": [
+   "aws-udt",
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "COL-02",
+  "area": "Collections & object types",
+  "title": "Schema TABLE OF / VARRAY type",
+  "postgres": "domain over an array",
+  "sources": [
+   "aws-udt",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "COL-03",
+  "area": "Collections & object types",
+  "title": "Function returning a collection (TABLE(fn()) callers)",
+  "postgres": "RETURNS SETOF element; callers use fn() as a table",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_col_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-04",
+  "area": "Collections & object types",
+  "title": "BULK COLLECT INTO",
+  "postgres": "v := ARRAY(SELECT ...)",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_col_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-05",
+  "area": "Collections & object types",
+  "title": "FORALL",
+  "postgres": "FOR i IN ... LOOP <dml>; END LOOP",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "COL-06",
+  "area": "Collections & object types",
+  "title": "Collection methods COUNT/EXTEND/DELETE/EXISTS",
+  "postgres": "cardinality(), ||, array_fill, '{}'",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "COL-07",
+  "area": "Collections & object types",
+  "title": "Local TABLE OF ... INDEX BY PLS_INTEGER",
+  "postgres": "array of the element type",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_col_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "TYPE t_ids IS TABLE OF NUMBER INDEX BY PLS_INTEGER \u2014 PG has no collection types; declare the variable as NUMBER INDEX BY PLS_INTEGER[] and index it with [i] instead of (i)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-08",
+  "area": "Collections & object types",
+  "title": "Associative array INDEX BY VARCHAR2",
+  "postgres": "jsonb object: element read/assign, FIRST/NEXT/LAST/PRIOR in binary key order, EXISTS/COUNT/DELETE",
+  "sources": [
+   "aws-sct",
+   "aws-udt",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_col_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "TYPE t_map IS TABLE OF NUMBER INDEX BY VARCHAR2(30) \u2014 PG has no collection types; declare the variable as NUMBER INDEX BY VARCHAR2(30)[] and index it with [i] instead of (i)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-09",
+  "area": "Collections & object types",
+  "title": "Local RECORD type",
+  "postgres": "a schema-level composite type, or RECORD",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_col_09 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "Record type r_t created as composite type probe_col_09_r_t"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-10",
+  "area": "Collections & object types",
+  "title": "Object type methods (TYPE BODY)",
+  "postgres": "<type>__<method> functions: MEMBER takes self first (attributes read through self), a MEMBER PROCEDURE returns the changed object (SELF is IN OUT), STATIC takes its own arguments; v.m(...) / T.m(...) calls rewritten",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/type_methods.py; live: member/static functions, member procedure changing SELF, SELF.m() inside methods; user-defined constructors, OUT parameters of member procedures, methods on collection elements or in SQL are reported",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "COL-11",
+  "area": "Collections & object types",
+  "title": "Nested table columns",
+  "postgres": "array column or a child table",
+  "sources": [
+   "aws-sct",
+   "aws-udt"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "COL-12",
+  "area": "Collections & object types",
+  "title": "PIPELINED / PIPE ROW",
+  "postgres": "RETURNS SETOF + RETURN NEXT",
+  "sources": [
+   "ora2pg",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "PIPELINED function converted to RETURNS SETOF \u2014 replace each PIPE ROW(x) with RETURN NEXT x",
+   "probe_col_12 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TXN-01",
+  "area": "Transactions",
+  "title": "COMMIT / ROLLBACK inside routines",
+  "postgres": "PROCEDURE (and every procedure calling it), invoked with CALL; search_path set in the body",
+  "sources": [
+   "aws-sct",
+   "ora2pg",
+   "pgwiki",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_txn_01 commits or rolls back (itself or through a callee): created as a PROCEDURE \u2014 call it with CALL, from a procedure or the top level",
+   "COMMIT/ROLLBACK inside PL/pgSQL: use CREATE PROCEDURE (not FUNCTION) in PG 11+"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TXN-02",
+  "area": "Transactions",
+  "title": "PRAGMA AUTONOMOUS_TRANSACTION",
+  "postgres": "body as <name>_atx run in a second session through dblink by a wrapper with the original name and parameters; commits on its own and survives the caller's rollback",
+  "sources": [
+   "aws-sct",
+   "google",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: one extra connection per call (slower than Oracle), needs the dblink extension and a login for the second session (dbmigrate.atx_conn); like Oracle, the body does not see the caller's uncommitted rows",
+  "warnings": [
+   "probe_txn_02_atx commits or rolls back (itself or through a callee): created as a PROCEDURE \u2014 call it with CALL, from a procedure or the top level",
+   "COMMIT/ROLLBACK inside PL/pgSQL: use CREATE PROCEDURE (not FUNCTION) in PG 11+",
+   "probe_txn_02: PRAGMA AUTONOMOUS_TRANSACTION converted \u2014 body in probe_txn_02_atx run through dblink by the wrapper probe_txn_02 (needs the dblink extension; set dbmigrate.atx_conn if the second session needs a password)"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "TXN-03",
+  "area": "Transactions",
+  "title": "SAVEPOINT / ROLLBACK TO in routines",
+  "postgres": "a sub-block that raises a private SQLSTATE to undo its work (PL/pgSQL's implicit savepoint); converted when nothing in the region runs after the rollback, otherwise reported",
+  "sources": [
+   "aws-sct",
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "COMMIT/ROLLBACK inside PL/pgSQL: use CREATE PROCEDURE (not FUNCTION) in PG 11+",
+   "SAVEPOINT a / ROLLBACK TO a rewritten as a sub-block: raising inside it undoes its database changes, as ROLLBACK TO does",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TXN-04",
+  "area": "Transactions",
+  "title": "SET TRANSACTION ISOLATION LEVEL",
+  "postgres": "same, but only as the transaction's first statement",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_txn_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-01",
+  "area": "Triggers",
+  "title": "Row trigger with :NEW/:OLD",
+  "postgres": "trigger function + CREATE TRIGGER; :NEW \u2192 NEW",
+  "sources": [
+   "aws-sct",
+   "pgwiki",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/trigger_converter.py; SCOTT 185/185 triggers fire",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-02",
+  "area": "Triggers",
+  "title": "SELECT seq.NEXTVAL INTO :NEW.col FROM DUAL",
+  "postgres": "NEW.col := nextval('seq')",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "SCOTT: 177 triggers used this idiom",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-03",
+  "area": "Triggers",
+  "title": "INSERTING / UPDATING('col') / DELETING",
+  "postgres": "TG_OP; UPDATING('c') \u2192 NEW.c IS DISTINCT FROM OLD.c",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "schema/trigger_converter.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-04",
+  "area": "Triggers",
+  "title": "COMPOUND TRIGGER",
+  "postgres": "one trigger per timing point; the shared declarations carried between them in transaction-local settings and re-initialised before each statement",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/compound_trigger.py; ERAS TRG_PS_TXN_COMPOUND live: per-statement state, audit lines match Oracle",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-05",
+  "area": "Triggers",
+  "title": "INSTEAD OF trigger on a view",
+  "postgres": "INSTEAD OF triggers exist on views",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "schema/trigger_converter.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-06",
+  "area": "Triggers",
+  "title": "System / DDL / LOGON triggers",
+  "postgres": "event triggers (DDL only); no logon trigger",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "TRG-07",
+  "area": "Triggers",
+  "title": "FOLLOWS / PRECEDES ordering",
+  "postgres": "PostgreSQL fires triggers in name order",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "order follows trigger names",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "TRG-08",
+  "area": "Triggers",
+  "title": "Disabled triggers",
+  "postgres": "ALTER TABLE ... DISABLE TRIGGER (kept disabled)",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "kept disabled on the target",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-01",
+  "area": "Tables, indexes & DDL",
+  "title": "Standalone sequences",
+  "postgres": "CREATE SEQUENCE starting at LAST_NUMBER; MAXVALUE clamped to bigint",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "SCOTT 242/242 sequences",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-02",
+  "area": "Tables, indexes & DDL",
+  "title": "Identifiers longer than 63 bytes",
+  "postgres": "deterministic hashed names; collisions reported",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/identifiers.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-03",
+  "area": "Tables, indexes & DDL",
+  "title": "Foreign key column type differs from the referenced key",
+  "postgres": "align the referencing column type (NUMBER(30,0) vs NUMBER(10))",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "referencing column aligned to the key type, FK created (SCOTT 8 FKs)",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-04",
+  "area": "Tables, indexes & DDL",
+  "title": "Global temporary tables",
+  "postgres": "an UNLOGGED template (guarded, never holds rows); each converted routine that uses it first runs ora_gtt_ensure, which creates the session's temporary copy (ON COMMIT DELETE / PRESERVE ROWS kept); pg_temp is searched first, so the code is unchanged",
+  "sources": [
+   "aws-sct",
+   "pgwiki",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/gtt.py; live: per-session rows, ON COMMIT DELETE/PRESERVE, copy remade after ROLLBACK; SQL sent by the application (not a routine) must call ora_gtt_ensure first \u2014 the template refuses rows with that hint",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DDL-05",
+  "area": "Tables, indexes & DDL",
+  "title": "Index-organized tables",
+  "postgres": "regular table + PK (CLUSTER once)",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "created as heap tables with their primary key",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DDL-06",
+  "area": "Tables, indexes & DDL",
+  "title": "Bitmap / reverse-key / domain indexes",
+  "postgres": "btree/gin/brin; bitmap scans are automatic",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "schema/index_converter.py",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DDL-07",
+  "area": "Tables, indexes & DDL",
+  "title": "Virtual columns",
+  "postgres": "GENERATED ALWAYS AS (...) STORED (PG12+)",
+  "sources": [
+   "aws-sct",
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "GENERATED ALWAYS AS (expr) STORED added after the load; live: values identical, index kept, recomputed on update",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-08",
+  "area": "Tables, indexes & DDL",
+  "title": "Partitioning (range/list/hash/interval/reference)",
+  "postgres": "declarative partitioning; interval/reference partitions need scripting",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "schema/partition_converter.py",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DDL-09",
+  "area": "Tables, indexes & DDL",
+  "title": "Materialized views with fast refresh",
+  "postgres": "materialized views; incremental refresh needs custom logic",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "DDL-10",
+  "area": "Tables, indexes & DDL",
+  "title": "Views (incl. WITH READ ONLY / CHECK OPTION)",
+  "postgres": "views; READ ONLY by privileges",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "schema/view_converter.py; converted SELECT, Oracle column names, dependency rounds",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-11",
+  "area": "Tables, indexes & DDL",
+  "title": "NOVALIDATE / disabled constraints",
+  "postgres": "NOT VALID; disabled FKs are not created",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "NOVALIDATE -> NOT VALID; disabled FK -> NOT ENFORCED on PostgreSQL 18+, not created before 18",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-12",
+  "area": "Tables, indexes & DDL",
+  "title": "Empty string stored as NULL in NOT NULL columns",
+  "postgres": "'' is a value in PostgreSQL; check NOT NULL columns",
+  "sources": [
+   "pgwiki",
+   "google"
+  ],
+  "redesign": false,
+  "note": "data check",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "PKG-01",
+  "area": "Packages & routines",
+  "title": "Package procedures/functions",
+  "postgres": "one function per routine, named pkg__routine; calls rewritten",
+  "sources": [
+   "aws-sct",
+   "google"
+  ],
+  "redesign": false,
+  "note": "schema/package_converter.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-02",
+  "area": "Packages & routines",
+  "title": "Package variables and initialisation block",
+  "postgres": "session state via custom GUCs or a temp table",
+  "sources": [
+   "aws-sct",
+   "google"
+  ],
+  "redesign": true,
+  "note": "package state rewritten where recognised",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "PKG-03",
+  "area": "Packages & routines",
+  "title": "Overloaded routines",
+  "postgres": "PostgreSQL overloads by argument types \u2014 one function per signature",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "every version created as a PostgreSQL overload; identical PG signatures reported",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-04",
+  "area": "Packages & routines",
+  "title": "OUT / IN OUT parameters",
+  "postgres": "OUT parameters (functions return them as a record)",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pkg_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-05",
+  "area": "Packages & routines",
+  "title": "Default parameter values",
+  "postgres": "DEFAULT supported",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pkg_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-06",
+  "area": "Packages & routines",
+  "title": "Named notation  p => v",
+  "postgres": "p => v supported",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pkg_06 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-07",
+  "area": "Packages & routines",
+  "title": "DETERMINISTIC functions",
+  "postgres": "IMMUTABLE",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-08",
+  "area": "Packages & routines",
+  "title": "Java / external (C) routines",
+  "postgres": "PL/Java or rewrite",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "PKG-09",
+  "area": "Packages & routines",
+  "title": "Wrapped (encrypted) PL/SQL source",
+  "postgres": "source must be obtained unwrapped",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "DBMS-01",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_OUTPUT.PUT_LINE",
+  "postgres": "RAISE NOTICE",
+  "sources": [
+   "ora2pg",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_dbms_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-02",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_LOB.GETLENGTH / SUBSTR / INSTR",
+  "postgres": "length() / substr() / strpos()",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_dbms_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-03",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_RANDOM",
+  "postgres": "random()",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_dbms_03 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-04",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_UTILITY.GET_TIME",
+  "postgres": "extract(epoch from clock_timestamp())*100",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_dbms_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-05",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_LOCK.SLEEP / DBMS_SESSION.SLEEP",
+  "postgres": "pg_sleep()",
+  "sources": [
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_dbms_05 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-06",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_SQL dynamic cursors",
+  "postgres": "OPEN/PARSE/BIND/DEFINE/EXECUTE/FETCH_ROWS/COLUMN_VALUE/CLOSE -> EXECUTE ... USING or OPEN ... FOR EXECUTE + FETCH; placeholders bound by name at run time (ora_sql_binds); DDL runs at PARSE",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "DBMS_SQL cursor calls rewritten as EXECUTE ... USING / OPEN ... FOR EXECUTE (placeholders bound by name at run time with ora_sql_binds)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-07",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_SCHEDULER / DBMS_JOB",
+  "postgres": "existing jobs read from ALL_SCHEDULER_JOBS become pg_cron jobs: calendar strings converted only where cron gives the same run times (checked against EVALUATE_CALENDAR_STRING), procedure and PL/SQL-block jobs call the converted code, disabled jobs stay inactive; a script when pg_cron is elsewhere",
+  "sources": [
+   "aws-sct",
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/scheduler_jobs.py; 23/23 convertible calendars give Oracle's run times (EVALUATE_CALENDAR_STRING); seconds within the minute are dropped; cron.timezone must match the jobs' zone; named schedules, events, chains, job arguments reported",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DBMS-08",
+  "area": "Oracle-supplied packages",
+  "title": "UTL_FILE",
+  "postgres": "COPY / file_fdw / application",
+  "sources": [
+   "aws-sct",
+   "ora2pg"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "DBMS-09",
+  "area": "Oracle-supplied packages",
+  "title": "UTL_HTTP / UTL_MAIL / UTL_SMTP",
+  "postgres": "application layer or the http extension",
+  "sources": [
+   "aws-sct"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "PKG-10",
+  "area": "Packages & routines",
+  "title": "Types declared in a package spec (TABLE OF / RECORD / REF CURSOR / INDEX BY)",
+  "postgres": "schema-level types <package>__<type> created first; references renamed; %TYPE fields resolved from the source columns",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pkg_10 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PKG-11",
+  "area": "Packages & routines",
+  "title": "Exceptions declared in a package spec",
+  "postgres": "declarations carried into each routine using them: one SQLSTATE across the package",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pkg_11 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-14",
+  "area": "PL/SQL statements",
+  "title": "Dynamic SQL with binds and RETURNING INTO",
+  "postgres": ":n placeholders -> $1..$n in SQL literals; EXECUTE ... INTO ... USING",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "Dynamic SQL placeholders (:n / :name) renumbered as $1, $2 ... \u2014 check statements whose text is built across several variables"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-16",
+  "area": "PL/SQL statements",
+  "title": "FOR i IN REVERSE lo..hi",
+  "postgres": "bounds swapped: PL/pgSQL counts down from the FIRST bound (PostgreSQL 18 manual 41.13)",
+  "sources": [
+   "pg-docs",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_pls_16 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "TXN-05",
+  "area": "Transactions",
+  "title": "SAVEPOINT at block start + ROLLBACK TO in its exception handler",
+  "postgres": "dropped: PL/pgSQL rolls the block back on a caught exception (PostgreSQL 18 manual 41.13.2.1)",
+  "sources": [
+   "pg-docs"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "COMMIT/ROLLBACK inside PL/pgSQL: use CREATE PROCEDURE (not FUNCTION) in PG 11+",
+   "SAVEPOINT s1 / ROLLBACK TO s1 around an exception handler dropped \u2014 PL/pgSQL rolls the block back on a caught exception"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "PLS-15",
+  "area": "PL/SQL statements",
+  "title": "END LOOP <label> that is really a missing ';'",
+  "postgres": "label dropped; Oracle never ran the 'commit' it swallowed",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "END LOOP commit: Oracle read 'commit' as a loop label (a ';' is missing after END LOOP), so it never ran \u2014 dropped",
+   "probe_pls_15 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-17",
+  "area": "SQL syntax",
+  "title": "FOR UPDATE OF column",
+  "postgres": "FOR UPDATE [NOWAIT|SKIP LOCKED] (PostgreSQL names tables, not columns)",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "COL-13",
+  "area": "Collections & object types",
+  "title": "FORALL ... SAVE EXCEPTIONS / SQL%BULK_EXCEPTIONS",
+  "postgres": "per-row BEGIN/EXCEPTION collecting index/SQLSTATE/message, ORA-24381 raised as SQLSTATE UB381",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "TYPE t IS TABLE OF NUMBER INDEX BY PLS_INTEGER \u2014 PG has no collection types; declare the variable as NUMBER INDEX BY PLS_INTEGER[] and index it with [i] instead of (i)"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "JOIN-07",
+  "area": "Joins & hierarchical queries",
+  "title": "ORDER SIBLINGS BY in a hierarchical query",
+  "postgres": "recursive CTE carrying the sort path; ORDER BY path gives Oracle's depth-first order",
+  "sources": [
+   "ora2pg",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_join_07 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "CONNECT BY rewritten as a WITH RECURSIVE CTE and LEVEL as a carried counter \u2014 add a cycle guard if the data can contain one, which Oracle's NOCYCLE handled for you"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-21",
+  "area": "Built-in functions",
+  "title": "TO_CLOB / TO_NCLOB",
+  "postgres": "::text",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_21 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-11",
+  "area": "Behaviour differences",
+  "title": "Text inserted into a DATE / NUMBER column (implicit conversion)",
+  "postgres": "type-aware repair: the target's column type decides; ora_to_date() (NLS) / ::numeric",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/type_repair.py \u2014 SCOTT: 2 routines",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-12",
+  "area": "Behaviour differences",
+  "title": "NLS-format date literal compared with a DATE column",
+  "postgres": "type-aware repair wraps the literal in ora_to_date() when the column is a date",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "schema/type_repair.py \u2014 SCOTT: 1 routine",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-13",
+  "area": "Behaviour differences",
+  "title": "ALTER TABLE ... DISABLE / ENABLE CONSTRAINT in dynamic SQL",
+  "postgres": "no disabled constraints in PostgreSQL: ora_disable_constraint saves the definition and drops it; ora_enable_constraint adds it back (validated, or NOT VALID for NOVALIDATE)",
+  "sources": [
+   "aws-sct",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "ALTER TABLE ... DISABLE/ENABLE CONSTRAINT rewritten: PostgreSQL cannot disable a constraint, so it is dropped (definition saved) and added back on ENABLE"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-01",
+  "area": "Behaviour differences",
+  "title": "Empty string is NULL in Oracle",
+  "postgres": "'' IS NOT NULL in PostgreSQL \u2014 audit IS NULL tests and concatenation",
+  "sources": [
+   "pgwiki",
+   "google",
+   "ora2pg"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: '' is NULL in Oracle and an empty string in PostgreSQL",
+  "warnings": [
+   "probe_sem_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "SEM-02",
+  "area": "Behaviour differences",
+  "title": "NULL concatenation",
+  "postgres": "'a' || NULL is NULL in PostgreSQL (concat() ignores NULLs)",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: 'a' || NULL is NULL in PostgreSQL and 'a' in Oracle",
+  "warnings": [
+   "probe_sem_02 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "SEM-03",
+  "area": "Behaviour differences",
+  "title": "Unquoted identifiers fold to upper vs lower case",
+  "postgres": "lower case in PostgreSQL; quoted mixed-case names must match exactly",
+  "sources": [
+   "pgwiki",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "names lower-cased consistently",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-04",
+  "area": "Behaviour differences",
+  "title": "Implicit type conversion in comparisons (number = string)",
+  "postgres": "compatibility pack operators convert the string to a number, as Oracle does",
+  "sources": [
+   "cybertec",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: a string that is not a number raises an error, as ORA-01722 does; other implicit casts may need one",
+  "warnings": [
+   "probe_sem_04 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "SEM-08",
+  "area": "Behaviour differences",
+  "title": "DATE arithmetic in days (d + 1, d - 0.5)",
+  "postgres": "compatibility pack timestamp \u00b1 numeric operators (days)",
+  "sources": [
+   "pgwiki",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sem_08 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-09",
+  "area": "Behaviour differences",
+  "title": "Variable named like a column",
+  "postgres": "#variable_conflict use_column in every routine (Oracle resolves to the column)",
+  "sources": [
+   "pg-docs",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "#variable_conflict use_column",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-10",
+  "area": "Behaviour differences",
+  "title": "Implicit date/number to string (SUBSTR(date), LENGTH(number), TO_CHAR(n))",
+  "postgres": "compatibility pack overloads (ISO date text)",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: dates become ISO text (YYYY-MM-DD HH24:MI:SS); Oracle uses the session NLS_DATE_FORMAT",
+  "warnings": [
+   "probe_sem_10 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "SEM-05",
+  "area": "Behaviour differences",
+  "title": "Transaction begins implicitly / autocommit",
+  "postgres": "clients autocommit unless BEGIN is issued",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "behaviour of the client, not the code",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-06",
+  "area": "Behaviour differences",
+  "title": "Zero bytes / invalid characters in text data",
+  "postgres": "PostgreSQL rejects \\0 in text; clean during load",
+  "sources": [
+   "cybertec"
+  ],
+  "redesign": false,
+  "note": "verify during load",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "SEM-07",
+  "area": "Behaviour differences",
+  "title": "Sort order and collation of NULLs",
+  "postgres": "NULLs sort last ascending in both, but collations differ",
+  "sources": [
+   "pgwiki"
+  ],
+  "redesign": false,
+  "note": "review ORDER BY on mixed-case text",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "SEM-14",
+  "area": "Behaviour differences",
+  "title": "Division of NUMBER(p,0) values (integer / integer truncates)",
+  "postgres": "divisor cast to numeric (x / y::numeric) so the result keeps its fraction, as in Oracle",
+  "sources": [
+   "aws-blog",
+   "pg-docs",
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sem_14 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-15",
+  "area": "Behaviour differences",
+  "title": "SYSDATE read twice to time work (t1 - t0 was always 0)",
+  "postgres": "assignments read clock_timestamp(); SYSDATE inside a query stays CURRENT_TIMESTAMP",
+  "sources": [
+   "aws-blog",
+   "pg-docs",
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sem_15 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SEM-16",
+  "area": "Behaviour differences",
+  "title": "LIKE pattern containing a backslash",
+  "postgres": "ESCAPE '' added: Oracle has no default LIKE escape, PostgreSQL's is backslash",
+  "sources": [
+   "pg-docs",
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sem_16 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-13",
+  "area": "Tables, indexes & DDL",
+  "title": "Composite unique key with NULL columns",
+  "postgres": "Oracle rejects a second (1, NULL); PostgreSQL accepts it. Partial UNIQUE ... NULLS NOT DISTINCT index (PostgreSQL 15+) added beside the constraint",
+  "sources": [
+   "aws-blog",
+   "pg-docs",
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "schema/metadata_migrator.py \u2014 partial NULLS NOT DISTINCT index; live-checked on PG 17",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DDL-14",
+  "area": "Tables, indexes & DDL",
+  "title": "More than 1,600 columns (23ai/26ai MAX_COLUMNS = EXTENDED allows 4,096)",
+  "postgres": "PostgreSQL's hard limit is 1,600 columns: split the table or move sparse columns to jsonb",
+  "sources": [
+   "oracle-23ai",
+   "pg-docs"
+  ],
+  "redesign": true,
+  "note": "split vertically or move sparse columns to jsonb",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "TYP-15",
+  "area": "Data types",
+  "title": "Native JSON data type (21c+, binary OSON)",
+  "postgres": "jsonb; numbers stay JSON numbers (the driver returns Decimal)",
+  "sources": [
+   "oracle-23ai",
+   "aws-udt"
+  ],
+  "redesign": false,
+  "note": "core/type_mapper.py \u2192 jsonb; core/flash_pipe.py keeps numbers",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-16",
+  "area": "Data types",
+  "title": "VECTOR data type (23ai AI Vector Search)",
+  "postgres": "DOUBLE PRECISION[] (lossless for every format); ALTER ... TYPE vector(n) USING c::vector for pgvector",
+  "sources": [
+   "oracle-23ai",
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "DOUBLE PRECISION[]; switch to pgvector by ALTER TYPE",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "TYP-17",
+  "area": "Data types",
+  "title": "BINARY_FLOAT / BINARY_DOUBLE NaN and Infinity",
+  "postgres": "loaded as NaN / Infinity / -Infinity \u2014 they were silently loaded as NULL",
+  "sources": [
+   "pg-docs",
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "core/flash_pipe.py, core/arrow_buffer.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-18",
+  "area": "Data types",
+  "title": "BOOLEAN columns (23ai)",
+  "postgres": "boolean",
+  "sources": [
+   "oracle-23ai"
+  ],
+  "redesign": false,
+  "note": "core/type_mapper.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "ADB-01",
+  "area": "Autonomous Database",
+  "title": "Connecting to Autonomous Database (TCPS / wallet mTLS)",
+  "postgres": "TCPS, or the wallet's tnsnames.ora + ewallet.pem (config_dir, wallet_location, wallet_password) in python-oracledb Thin mode; plain TCP is refused",
+  "sources": [
+   "oracle-adb",
+   "python-oracledb"
+  ],
+  "redesign": false,
+  "note": "connectors/oracle.py oracle_connect_kwargs",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "ADB-02",
+  "area": "Autonomous Database",
+  "title": "DBMS_LOGMNR.ADD_LOGFILE is not allowed on Autonomous Database",
+  "postgres": "START_LOGMNR with an SCN range only; the CDC reader skips log registration there",
+  "sources": [
+   "oracle-adb"
+  ],
+  "redesign": false,
+  "note": "cdc/logminer.py mines by SCN range on Autonomous Database",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "ADB-03",
+  "area": "Autonomous Database",
+  "title": "Supplemental logging: ALTER PLUGGABLE DATABASE (none on Always Free)",
+  "postgres": "ALTER PLUGGABLE DATABASE ADD SUPPLEMENTAL LOG DATA as ADMIN; DBA_SUPPLEMENTAL_LOGGING shows it",
+  "sources": [
+   "oracle-adb"
+  ],
+  "redesign": false,
+  "note": "cdc/preflight.py gives the PLUGGABLE DATABASE command",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "ADB-04",
+  "area": "Autonomous Database",
+  "title": "Archived redo kept 7 days; one LogMiner session per database",
+  "postgres": "a CDC outage longer than 7 days needs a fresh initial load; no second LogMiner tool at the same time",
+  "sources": [
+   "oracle-adb"
+  ],
+  "redesign": false,
+  "note": "cdc/preflight.py warns; restart needs a fresh load",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "LOAD-01",
+  "area": "Data load",
+  "title": "ORA-01555 snapshot too old during a long initial load",
+  "postgres": "size UNDO_RETENTION to the load time (--consistent-snapshot reads AS OF one SCN); split big tables",
+  "sources": [
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "consistent snapshot needs enough UNDO",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "LOAD-02",
+  "area": "Data load",
+  "title": "Year-0 / out-of-range DATE values",
+  "postgres": "PostgreSQL rejects year 0 ('date/time field value out of range'); such values are found before the load",
+  "sources": [
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "connectors/oracle.py DATE_IN_RANGE guard",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "LOAD-03",
+  "area": "Data load",
+  "title": "LONG / LONG RAW columns",
+  "postgres": "text / bytea; python-oracledb reads them directly (ora2pg cannot export LONG RAW)",
+  "sources": [
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "mapped to text / bytea; not live-tested on this rig",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "LOAD-04",
+  "area": "Data load",
+  "title": "Windows-1252 / mis-declared character set data",
+  "postgres": "'invalid byte sequence for encoding UTF8': the driver converts from the database character set; bytes stored under the wrong NLS setting must be fixed at the source",
+  "sources": [
+   "web-2026-11"
+  ],
+  "redesign": false,
+  "note": "fix mis-declared bytes at the source",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "SQL-18",
+  "area": "SQL syntax",
+  "title": "LNNVL(condition)",
+  "postgres": "NOT COALESCE((cond), false): TRUE when the condition is FALSE or UNKNOWN",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_18 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-19",
+  "area": "SQL syntax",
+  "title": "MAX/MIN ... KEEP (DENSE_RANK FIRST/LAST ORDER BY ...)",
+  "postgres": "(array_agg(e ORDER BY key, e DESC NULLS LAST))[1]; LAST reverses the key with Oracle's NULL order. Live-checked on ties, NULL keys and LAST. SUM/AVG/COUNT ... KEEP are reported",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_19 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-20",
+  "area": "SQL syntax",
+  "title": "SAMPLE (p) [SEED (s)] table sampling",
+  "postgres": "alias TABLESAMPLE BERNOULLI (p) REPEATABLE (s); SAMPLE BLOCK uses the SYSTEM method",
+  "sources": [
+   "pg-docs",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_sql_20 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SQL-21",
+  "area": "SQL syntax",
+  "title": "Flashback query (AS OF SCN / TIMESTAMP, VERSIONS BETWEEN)",
+  "postgres": "no equivalent: keep history in an audit/temporal table, or query a restored copy; the converter reports it",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": true,
+  "note": "reported by the converter",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "DICT-01",
+  "area": "SQL syntax",
+  "title": "Data dictionary views (USER_ / ALL_ / DBA_ OBJECTS, TABLES, TAB_COLUMNS, CONSTRAINTS ...)",
+  "postgres": "compatibility-pack views over pg_catalog with Oracle's upper-case names, type names and codes; USER_ is the routine's schema; Oracle's USER in such a query becomes upper(current_schema())",
+  "sources": [
+   "measured"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: CREATED / LAST_DDL_TIME are NULL and USER_SOURCE shows the PostgreSQL source",
+  "warnings": [
+   "probe_dict_01 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression",
+   "Oracle USER in a data dictionary query now means the current schema (upper(current_schema())), as the dictionary views report owners",
+   "SELECT ... INTO given STRICT to preserve Oracle's NO_DATA_FOUND / TOO_MANY_ROWS behaviour \u2014 drop STRICT on any query that is genuinely allowed to return no rows"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "TRG-09",
+  "area": "Triggers",
+  "title": "PRAGMA AUTONOMOUS_TRANSACTION in a trigger",
+  "postgres": "the body runs as a DO block in a second session through dblink; NEW/OLD/TG_OP values are passed as typed literals, so the audit row survives a rollback of the triggering statement. A body that assigns NEW runs in the caller's transaction (a second session cannot change the row)",
+  "sources": [
+   "aws-sct",
+   "ora2pg",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "schema/trigger_converter.py; live: audit row kept after the caller's ROLLBACK",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TRG-10",
+  "area": "Triggers",
+  "title": "Mutating-table workarounds (ORA-04091)",
+  "postgres": "PostgreSQL has no mutating-table error, so a row trigger may query its own table; the Oracle workaround (package collection + statement trigger) converts but can usually be simplified",
+  "sources": [
+   "cybertec",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "converts; simplify by hand",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "TYP-19",
+  "area": "Data types",
+  "title": "VARCHAR2(n BYTE) vs VARCHAR2(n CHAR) length semantics",
+  "postgres": "varchar(n) in characters, sized from CHAR_LENGTH, so multibyte data never truncates",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "connectors/oracle.py reads CHAR_LENGTH",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-20",
+  "area": "Data types",
+  "title": "INTERVAL YEAR TO MONTH / TIMESTAMP WITH LOCAL TIME ZONE",
+  "postgres": "interval / timestamptz (an instant, shown in the session time zone as Oracle does)",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "core/type_mapper.py",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "TYP-21",
+  "area": "Data types",
+  "title": "SDO_GEOMETRY / BFILE",
+  "postgres": "SDO_GEOMETRY -> PostGIS geometry (needs the extension; SRIDs to check); BFILE points at a file outside the database: store the path as text and move the files",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": true,
+  "note": "SDO_GEOMETRY mapped to PostGIS geometry; BFILE reported by the assessor",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DDL-15",
+  "area": "Tables, indexes & DDL",
+  "title": "Invisible columns (12c+)",
+  "postgres": "created as ordinary columns: PostgreSQL has none, so SELECT * now returns them",
+  "sources": [
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "data migrated; invisibility lost",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "DDL-16",
+  "area": "Tables, indexes & DDL",
+  "title": "External tables / private temporary tables (18c)",
+  "postgres": "external table -> file_fdw (or COPY into a table); private temporary table -> CREATE TEMP TABLE (dropped at session end, not at commit unless ON COMMIT DROP)",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "DDL-17",
+  "area": "Tables, indexes & DDL",
+  "title": "Materialized view logs and refresh groups",
+  "postgres": "no equivalent: REFRESH MATERIALIZED VIEW [CONCURRENTLY] on a schedule (pg_cron), or trigger-maintained summary tables for incremental refresh",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": true,
+  "note": "",
+  "warnings": [],
+  "status": "manual"
+ },
+ {
+  "id": "DDL-18",
+  "area": "Tables, indexes & DDL",
+  "title": "Sequence position after the load",
+  "postgres": "sequences reset from MAX(column) after the load so new keys never collide (duplicate key on the first insert otherwise)",
+  "sources": [
+   "measured",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "identity columns reset after the load (schema/metadata_migrator.py); sequences start at LAST_NUMBER; reconcile-sequences / autopilot after CDC cutover",
+  "warnings": [],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-10",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_PIPE (PACK/SEND/RECEIVE/UNPACK_MESSAGE)",
+  "postgres": "dbms_pipe.* (orafce, or the compatibility pack's queue table sent and received through dblink, so a message is visible at once and survives the sender's rollback); UNPACK_MESSAGE(v) -> v := dbms_pipe.unpack_message_<type of v>(); NUMBER timeouts cast to integer",
+  "sources": [
+   "ora2pg",
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: sent and received in their own session through dblink, as in Oracle; without dblink a message is delivered on the sender's COMMIT",
+  "warnings": [
+   "probe_dbms_10 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "DBMS-11",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_ALERT (REGISTER / SIGNAL / WAITONE / WAITANY)",
+  "postgres": "dbms_alert.* (orafce, or the compatibility pack: delivered on COMMIT, latest message per alert, SIGNAL also pg_notify for LISTENing applications, with orafce too); WAITONE/WAITANY -> SELECT message, status INTO ... FROM dbms_alert.waitone(...)",
+  "sources": [
+   "ora2pg",
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_dbms_11 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "DBMS-12",
+  "area": "Oracle-supplied packages",
+  "title": "DBMS_AQ / DBMS_AQADM (Advanced Queuing)",
+  "postgres": "dbms_aq.enqueue/dequeue over a queue table in the compatibility pack (option and property records as composite types, priority, delay, expiration, correlation, browse, multi-consumer, NO_WAIT/FOREVER, ORA-25228 -> SQLSTATE UA228); per-queue ENQUEUE/DEQUEUE privileges enforced by row-level security; queue-ddl recreates the queues and their grants from DBA_QUEUES / DBA_TAB_PRIVS",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "compiles; results can differ: no exception queues, retry counting on rollback, message grouping, propagation or LISTEN; messages still in Oracle queues are not copied (drain before cutover). A waiting DEQUEUE polls (0.05 s backing off to 0.5 s) and, like any long statement, holds back VACUUM while it waits: prefer finite waits in a loop over FOREVER",
+  "warnings": [
+   "probe_dbms_12 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "partial"
+ },
+ {
+  "id": "FN-22",
+  "area": "Built-in functions",
+  "title": "TO_DATE with a time in the format",
+  "postgres": "to_timestamp(s, fmt)::timestamp: PostgreSQL's to_date() returns a date and silently dropped the time",
+  "sources": [
+   "pg-docs",
+   "measured"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_22 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "FN-23",
+  "area": "Built-in functions",
+  "title": "SYS_CONTEXT application context and USERENV attributes",
+  "postgres": "NULLIF(current_setting('ns.attr', true), '') (what DBMS_SESSION.SET_CONTEXT sets); USERENV -> session_user, current_schema(), inet_client_addr(), pg_backend_pid(), ...",
+  "sources": [
+   "ora2pg",
+   "aws-sct"
+  ],
+  "redesign": false,
+  "note": "",
+  "warnings": [
+   "probe_fn_23 marked VOLATILE (the PostgreSQL default) but writes nothing \u2014 if it only reads, STABLE lets the planner reuse the result within a statement; if it touches no tables at all, IMMUTABLE allows it in an index expression"
+  ],
+  "status": "auto"
+ },
+ {
+  "id": "SEC-01",
+  "area": "Security & administration",
+  "title": "Users, roles, profiles and grants",
+  "postgres": "login/group roles, role memberships (WITH ADMIN OPTION), schema USAGE, table/column/sequence/routine/type grants (WITH GRANT OPTION), safe system privileges (SELECT ANY TABLE -> pg_read_all_data, CREATE USER -> CREATEROLE, SESSIONS_PER_USER -> CONNECTION LIMIT). Passwords are never migrated; DBA and ANY-DDL privileges and password profiles are listed for a decision",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "schema/security_converter.py, main.py security-ddl; live Oracle 19c -> PG 17: 16/16 access checks; passwords, DBA and password profiles need a decision",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "SEC-02",
+  "area": "Security & administration",
+  "title": "Virtual Private Database (DBMS_RLS) and application contexts",
+  "postgres": "ENABLE + FORCE ROW LEVEL SECURITY; each policy a RESTRICTIVE policy (ANDed, as in Oracle) beside a PERMISSIVE base; the policy function's predicate evaluated into an expression over current_setting()/current_user (IF/ELSIF chains -> CASE); update_check -> WITH CHECK; EXEMPT ACCESS POLICY -> BYPASSRLS. A function that queries tables is created fail-closed",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": false,
+  "note": "schema/vpd_converter.py via security-ddl; live Oracle 19c -> PG 17: 10/10 row checks; policy functions that query tables are created fail-closed",
+  "warnings": [],
+  "status": "partial"
+ },
+ {
+  "id": "SEC-03",
+  "area": "Security & administration",
+  "title": "Fine-grained / unified auditing, TDE, Database Vault",
+  "postgres": "pgaudit for auditing; storage/volume encryption of the managed service for TDE; no Database Vault equivalent (separate roles)",
+  "sources": [
+   "aws-sct",
+   "list-250"
+  ],
+  "redesign": true,
+  "note": "platform configuration",
+  "warnings": [],
+  "status": "manual"
+ }
+]

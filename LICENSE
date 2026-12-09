@@ -1,0 +1,68 @@
+DBMigrate AI Pro — Source-Available License
+===========================================
+
+Copyright (c) 2026 MedaxAI / Rakesh Mamidala. All rights reserved.
+
+This software ("the Software") is made publicly readable for transparency,
+security review, and contribution. It is NOT open-source software under the
+OSI definition. The terms below govern your right to use, modify, and
+redistribute it.
+
+1. Permitted Use
+---------------
+You may freely run the Software, with every feature enabled, for any
+purpose, personal or commercial, without payment, registration, or a
+license key. There are no paid tiers and no feature limits.
+
+2. Redistribution and Modification
+----------------------------------
+You MAY:
+  • Read, study, and review the source code for any purpose.
+  • Submit pull requests, bug reports, or fork the repository for the
+    purpose of contributing back.
+  • Modify the source for your own internal use, subject to clause 1.
+
+You MAY NOT, without prior written consent of MedaxAI:
+  • Redistribute the Software, modified or unmodified, as a product or
+    service.
+  • Remove, modify, or work around the telemetry or update-check
+    mechanisms in a copy you distribute.
+  • Rebrand, white-label, or resell the Software.
+  • Use the names "DBMigrate", "DBMigrate Pro", "DBMigrate AI Pro",
+    "MedaxAI", or any associated logos, except to refer to this software.
+
+3. Contributions
+----------------
+By submitting a pull request, you agree that your contribution may be
+incorporated into the Software under the terms of this license, and you
+grant MedaxAI a perpetual, worldwide, non-exclusive, royalty-free license
+to use, modify, distribute, and sublicense your contribution.
+
+4. No Warranty
+--------------
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE,
+ARISING FROM OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+DATABASE MIGRATION CARRIES INHERENT RISK OF DATA LOSS. YOU ARE RESPONSIBLE
+FOR TAKING BACKUPS AND VALIDATING RESULTS BEFORE COMMITTING TO PRODUCTION
+CUTOVER. THE AUTHORS ARE NOT RESPONSIBLE FOR DATA LOSS OR DOWNTIME
+RESULTING FROM YOUR USE OF THIS SOFTWARE.
+
+5. Termination
+--------------
+Your rights under this license terminate automatically upon any breach.
+Upon termination, you must cease using the Software. Clauses 3, 4, 5,
+and 6 survive termination.
+
+6. Governing Law
+----------------
+This license is governed by the laws of the jurisdiction in which MedaxAI
+operates, without regard to conflict-of-law principles.
+
+For licensing questions, custom terms, OEM redistribution rights, or
+support agreements, contact: hello@medaxai.com
