@@ -82,6 +82,11 @@ pip install -r requirements.txt
 python main.py
 ```
 
+> **Windows:** keep the folder path short (e.g. `C:\Users\you\Downloads\DBMigrateAIPro`).
+> The Qt libraries nest files about 145 characters deep, and Windows' default
+> 260-character path limit then stops `pip install` partway through. Use a path
+> under about 100 characters, or [enable long paths](https://pip.pypa.io/warnings/enable-long-paths).
+
 That's it — the desktop app launches with every feature available. No
 license key, no sign-up.
 
