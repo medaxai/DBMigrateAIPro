@@ -72,7 +72,7 @@ each is handled is in
 
 ```bash
 # Clone and enter
-git clone https://github.com/rakeshmamidaladba/DBMigrateAIPro.git
+git clone https://github.com/medaxai/DBMigrateAIPro.git
 cd DBMigrateAIPro
 
 # Install dependencies
@@ -128,7 +128,7 @@ Run `python main.py --help` for the full surface.
 - 📘 **Docs:** [medaxai.com/docs](https://medaxai.com/docs)
 - 📋 **Changelog:** [CHANGELOG.md](./CHANGELOG.md)
 - 🏗️ **Architecture Guide:** [docs/ARCHITECTURE_GUIDE.md](./docs/ARCHITECTURE_GUIDE.md)
-- 🐛 **Issues:** [GitHub Issues](https://github.com/rakeshmamidaladba/DBMigrateAIPro/issues)
+- 🐛 **Issues:** [GitHub Issues](https://github.com/medaxai/DBMigrateAIPro/issues)
 - ✉️ **Contact:** hello@medaxai.com
 
 ## Shipped so far
