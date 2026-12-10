@@ -145,7 +145,7 @@ def update_version_json(
     payload["channel"]           = channel
     payload["released_at"]       = _dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
     payload["download_url"]      = (
-        "https://github.com/rakeshmamidaladba/DBMigrateAIPro/releases/latest"
+        "https://github.com/medaxai/DBMigrateAIPro/releases/latest"
     )
     payload["release_notes_url"] = (
         f"https://medaxai.com/changelog#v{str(new_version).replace('.', '-')}"

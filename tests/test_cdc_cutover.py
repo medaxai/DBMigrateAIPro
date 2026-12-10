@@ -118,3 +118,25 @@ class TestRendering:
         out = render(DrainResult(False, 1000, 600, 900.0, "timed out"))
         assert "NOT DRAINED" in out
         assert "400" in out
+
+
+def test_cutover_command_finds_the_stream_checkpoint_from_its_tables():
+    """`cdc-cutover` defaulted to the link name "cli_cdc", but `cdc` keys its
+    checkpoint by source and table set (checkpoint_name), so the drain never
+    found a checkpoint. --tables gives the same key `cdc` writes."""
+    from cdc.chain import checkpoint_name
+    from main import _cdc_link_name
+    cdc_cfg = dict(host="ora1", port=1521, user="u", password="p", service="ORCL", database=None)
+    expected = checkpoint_name("oracle_to_pg", cdc_cfg, ["HR.EMP", "HR.DBM_HEARTBEAT"])
+    assert _cdc_link_name("ora1", 1521, "ORCL",
+                          "hr.emp=hr.emp, HR.DBM_HEARTBEAT=hr.dbm_heartbeat") == expected
+    assert _cdc_link_name("ora1", None, "ORCL", "HR.EMP,HR.DBM_HEARTBEAT") == expected
+
+
+def test_cutover_command_needs_tables_or_link_name():
+    from click.testing import CliRunner
+    from main import cli
+    r = CliRunner().invoke(cli, ["cdc-cutover", "--source-host", "h", "--source-db", "d",
+                                 "--source-user", "u", "--source-pass", "p", "--target-host", "h",
+                                 "--target-db", "d", "--target-user", "u", "--target-pass", "p"])
+    assert r.exit_code == 2 and "give --tables" in r.output

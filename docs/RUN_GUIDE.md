@@ -279,7 +279,9 @@ When the stream has caught up, prove it has drained before switching anything:
 ```bash
 python main.py cdc-cutover --source-host DESKTOP-U3NHLLG --source-db migret ^
   --source-user eras --source-pass eras --target-host 127.0.0.1 ^
-  --target-db postgres --target-user postgres --target-pass postgres
+  --target-db postgres --target-user postgres --target-pass postgres ^
+  --tables ERAS.CDC_VALIDATE=eras.cdc_validate,ERAS.DBM_HEARTBEAT=eras.dbm_heartbeat ^
+  --heartbeat-table ERAS.DBM_HEARTBEAT
 ```
 
 This captures a boundary SCN and waits for the applied checkpoint to reach it.

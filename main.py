@@ -11,6 +11,7 @@ CLI mode:    python main.py migrate --source oracle --target postgres ...
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -35,7 +36,7 @@ if sys.platform == "win32":
 
 
 APP_NAME = "DBMigrate Pro"
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 
 #: Default listener ports, used when --port is omitted.
 DEFAULT_PORTS = {"oracle": 1521, "postgres": 5432, "mysql": 3306,
@@ -95,7 +96,7 @@ def cli(ctx: click.Context, no_ui: bool, version: bool, native_division: bool):
     "--merkle",
     is_flag=True,
     default=False,
-    help="Enable per-partition Merkle root verification (Pro+ feature). "
+    help="Enable per-partition Merkle root verification. "
          "Computes cryptographic fingerprints on both sides during the COPY "
          "loop; emits a compare report in 05_validation/ proving the data "
          "landed correctly. Exit code 0 if all partitions match, 3 if any "
@@ -959,10 +960,14 @@ def advise(inputs, output, fmt):
               help="Start without the source readiness check. Every condition "
                    "it checks fails silently at stream time — only use this if "
                    "you have verified the source another way.")
+@click.option("--run-dir", default=None, type=click.Path(file_okay=False),
+              help="Keep this run's status, control and pid files in this folder "
+                   "(default: the shared ~/.dbmigrate_pro files). Used by the "
+                   "approved-execution gate so each CDC stream is controlled on its own.")
 def cdc(
     source, source_host, source_port, source_db, source_user, source_pass,
     target, target_host, target_port, target_db, target_user, target_pass,
-    tables, start_scn, skip_preflight,
+    tables, start_scn, skip_preflight, run_dir,
 ):
     """Start real-time CDC replication (Change Data Capture)."""
     from cdc.chain import CDCChainBuilder
@@ -1077,7 +1082,14 @@ def cdc(
             logger.warning(f"[retention] guard unavailable: {exc}")
 
     _writer_stop = _threading.Event()
+    _status_path = None
     _control_path = Path.home() / ".dbmigrate_pro" / "cdc_control.json"
+    if run_dir:
+        _rd = Path(run_dir)
+        _rd.mkdir(parents=True, exist_ok=True)
+        _status_path = _rd / "status.json"
+        _control_path = _rd / "control.json"
+        (_rd / "pid").write_text(str(os.getpid()), encoding="utf-8")
     # Clear any stale control signal so a leftover 'stop' can't kill this run.
     try:
         _control_path.unlink()
@@ -1125,7 +1137,7 @@ def cdc(
                     metrics.retention = status.to_dict()
                     if status.actionable:
                         metrics.log("ERROR", status.message)
-                metrics.write()
+                metrics.write(_status_path)
             except Exception as e:
                 logger.debug(f"metrics write failed: {e}")
             _writer_stop.wait(2.0)
@@ -1153,7 +1165,7 @@ def cdc(
         _writer_stop.set()
         try:
             metrics.sample()
-            metrics.write()   # final snapshot so the dashboard shows the end state
+            metrics.write(_status_path)   # final snapshot so the dashboard shows the end state
         except Exception:
             pass
         # Per-table breakdown on the way out. A run that reports only a grand
@@ -1170,6 +1182,19 @@ def cdc(
 
 
 # ── CDC snapshot → stream handoff ─────────────────────────────────────────────
+
+def _cdc_link_name(source_host, source_port, source_db, tables: str) -> str:
+    """The checkpoint key `cdc` uses for this source and table set
+    (cdc.chain.checkpoint_name over the same config the cdc command builds)."""
+    from cdc.chain import checkpoint_name
+    keys = []
+    for pair in tables.split(","):
+        pair = pair.strip()
+        if pair:
+            keys.append(pair.split("=", 1)[0].strip().upper())
+    cfg = {"host": source_host, "port": source_port or 1521, "service": source_db}
+    return checkpoint_name("oracle_to_pg", cfg, keys)
+
 
 def _handoff_path() -> Path:
     """Where `migrate` writes, and `cdc` reads, the snapshot start SCN — under
@@ -2332,8 +2357,12 @@ def queue_ddl_cmd(source_host, source_port, source_db, source_user, source_pass,
 @click.option("--target-db",   required=True)
 @click.option("--target-user", required=True)
 @click.option("--target-pass", required=True, envvar="TARGET_PASSWORD")
-@click.option("--link-name", default="cli_cdc",
-              help="CDC link name recorded in _cdc_checkpoint")
+@click.option("--tables", default=None,
+              help="The CDC stream's tables, as given to `cdc --tables` "
+                   "(SRC_SCHEMA.TABLE=tgt_schema.table,...): identifies the stream's "
+                   "checkpoint. Include the heartbeat table.")
+@click.option("--link-name", default=None,
+              help="The checkpoint's link name in _cdc_checkpoint, instead of --tables")
 @click.option("--boundary-scn", default=None, type=int,
               help="Drain through this SCN instead of reading it now")
 @click.option("--heartbeat-table", default=None,
@@ -2343,7 +2372,7 @@ def queue_ddl_cmd(source_host, source_port, source_db, source_user, source_pass,
 @click.option("--timeout", default=900, type=int, help="Seconds to wait")
 def cdc_cutover_cmd(source_host, source_port, source_db, source_user,
                     source_pass, target_host, target_port, target_db,
-                    target_user, target_pass, link_name, boundary_scn,
+                    target_user, target_pass, tables, link_name, boundary_scn,
                     heartbeat_table, timeout):
     """Prove CDC has drained before you switch the application over.
 
@@ -2359,6 +2388,10 @@ def cdc_cutover_cmd(source_host, source_port, source_db, source_user,
     Exits non-zero if the drain does not complete. Do not switch the
     application on a non-zero exit.
     """
+    if not link_name and not tables:
+        raise click.UsageError(
+            "give --tables (the stream's tables, as given to `cdc`) or --link-name: "
+            "the checkpoint is keyed by the source and the table set")
     import oracledb
     import psycopg2
 
@@ -2368,6 +2401,32 @@ def cdc_cutover_cmd(source_host, source_port, source_db, source_user,
         render,
         write_heartbeat_marker,
     )
+
+    if not link_name:
+        link_name = _cdc_link_name(source_host, source_port, source_db, tables)
+    click.echo(f"CDC stream checkpoint: {link_name}")
+
+    # A wrong name used to wait the whole timeout and then say "is CDC
+    # running?". Say so at once, and list the streams this target has.
+    _pg = psycopg2.connect(host=target_host, port=target_port, dbname=target_db,
+                           user=target_user, password=target_pass)
+    try:
+        _c = _pg.cursor()
+        try:
+            _c.execute("SELECT link_name, commit_scn FROM _cdc_checkpoint ORDER BY updated_at DESC")
+            _known = _c.fetchall()
+        except Exception:
+            _known = []
+    finally:
+        _pg.close()
+    if link_name not in {k for k, _ in _known}:
+        click.echo(f"No checkpoint for {link_name} on the target: CDC for these tables has "
+                   f"not applied a change yet, or the tables / source differ from the `cdc` run.")
+        if _known:
+            click.echo("Checkpoints on this target:")
+            for k, v in _known[:20]:
+                click.echo(f"  {k}  applied through SCN {v}")
+        raise SystemExit(2)
 
     marker_backed = True
     ora = oracledb.connect(

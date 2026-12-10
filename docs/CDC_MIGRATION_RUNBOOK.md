@@ -142,8 +142,13 @@ python main.py cdc-cutover \
   --source-user cdc_user --source-pass '***' \
   --target-host PG_HOST --target-db appdb \
   --target-user app --target-pass '***' \
-  --link-name cli_cdc
+  --tables 'HR.EMPLOYEES=hr.employees,HR.DBM_HEARTBEAT=hr.dbm_heartbeat' \
+  --heartbeat-table HR.DBM_HEARTBEAT
 ```
+
+`--tables` is the same list given to `cdc`: it identifies the stream's
+checkpoint (source + table set). A list that matches no checkpoint stops at
+once and prints the checkpoints the target has.
 
 Records the final committed SCN and waits until the target's durable
 checkpoint reaches it. The checkpoint advances in the same transaction that

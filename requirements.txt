@@ -6,6 +6,7 @@ lz4>=4.3.0
 # ── DB Connectors (Phase 1) ───────────────────────
 oracledb>=2.0.0            # Oracle source (replaces cx_Oracle; Thin mode = no Instant Client needed)
 psycopg[binary]>=3.1.0     # PostgreSQL target (binary COPY)
+psycopg2-binary>=2.9.9     # PostgreSQL for the change / cdc-cutover / reconcile-sequences / security-ddl commands and the gate
 pymysql>=1.1.0             # MySQL source/target
 
 # ── DB Connectors (Phase 2) ───────────────────────
@@ -65,5 +66,6 @@ pydantic>=2.5.0
 loguru>=0.7.0
 rich>=13.7.0
 click>=8.1.0               # CLI mode (Phase 2)
+psutil>=5.9.0              # process control for the gate's cdc_start / cdc_stop; resource monitor
 python-dotenv>=1.0.0
 chardet>=5.2.0             # Encoding detection (Fix #7)

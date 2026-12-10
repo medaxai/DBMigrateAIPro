@@ -33,7 +33,10 @@ data-plane effects":
   statistics are refreshed from a list of table names; materialized views
   are populated, in dependency order, from a list of view names; tables are
   loaded only by the tool's own loader, from a list of table names, into
-  tables preview proved empty (``ai/gate_data_actions.py``). No row of business
+  tables preview proved empty; CDC streams are started (from the load's SCN,
+  then from their own checkpoint, after the CDC preflight passes) and stopped
+  only as the CDC engine's own process; the cutover go / no-go writes one
+  heartbeat row on the source and otherwise only reads (``ai/gate_data_actions.py``). No row of business
   data is read into, or written from, model output. Source credentials for
   such actions come from the operator (:class:`Endpoints`) and are never
   stored in a plan.
@@ -1414,12 +1417,13 @@ def default_actions() -> Dict[str, ActionAdapter]:
     return {a.name: a for a in (DeployRoutineAction(), ReconcileSequencesAction(),
                                 ApplyConstraintsAction(), ValidateConstraintsAction(),
                                 AnalyzeTablesAction(), RefreshMatviewsAction(),
-                                _load_tables())}
+                                *_data_actions())}
 
 
-def _load_tables():
-    from ai.gate_data_actions import LoadTablesAction       # imports the loader lazily
-    return LoadTablesAction()
+def _data_actions():
+    from ai.gate_data_actions import (CdcStartAction, CdcStopAction, CutoverCheckAction,
+                                      LoadTablesAction)
+    return LoadTablesAction(), CdcStartAction(), CdcStopAction(), CutoverCheckAction()
 
 
 # ── the store (idempotency + lock) ──────────────────────────────────────────
@@ -1761,8 +1765,17 @@ class ExecutionGate:
         try:
             try:
                 msg = adapter.rollback(proposal, conn, plan.preview)
-                restored = adapter.preview(proposal, conn)["fingerprint"] == plan.preview["fingerprint"]
-                check = Check("state matches the pre-change preview", restored)
+                try:
+                    restored = adapter.preview(proposal, conn)["fingerprint"] == plan.preview["fingerprint"]
+                    check = Check("state matches the pre-change preview", restored)
+                except Exception as exc:
+                    # The undo ran; only its verification could not. A
+                    # transactional undo is then reverted below (not proved);
+                    # a compensating one already happened and is reported as
+                    # unverified, not as failed.
+                    restored = False
+                    check = Check("state matches the pre-change preview", False,
+                                  f"re-preview refused: {exc}")
                 if restored or not adapter.transactional:
                     conn.commit()
                 else:

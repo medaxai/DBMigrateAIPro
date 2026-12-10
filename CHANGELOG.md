@@ -7,6 +7,12 @@ versioning: [SemVer](https://semver.org/).
 
 ---
 
+---
+
+## [2.0.1] — 2026-12-10
+
+Approved CDC start/stop and a cutover go / no-go check through the execution gate; cdc-cutover finds the stream checkpoint from --tables; clean install now includes psycopg2 and psutil.
+
 ## [2.0.0] — 2026-12-09
 
 DBMigrateAIPro 2.0: free, every feature, source on GitHub. ai-convert converts, compiles and checks Oracle code on PostgreSQL (340 of 342 objects on a 251-table banking schema); approved execution for changes and full loads; Oracle behaviour kept for CHAR, division, NULL concatenation and error logging; clean pip install.
